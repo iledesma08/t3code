@@ -201,22 +201,23 @@ export function UsagePage() {
     readonly days: UsagePagePreferences["windowDays"];
     readonly custom?: CustomUsageBounds;
     readonly window: UsageSummaryInput;
-  }>(() =>
-    preferences.customWindow !== undefined
+    /** Limits reads access prompts through this preset, which every server version can answer. */
+    readonly preset: UsageSummaryInput;
+  }>(() => {
+    const preset = makeWindow(
+      preferences.windowDays,
+      undefined,
+      preferences.windowDays === 1 ? "hour" : "day",
+    );
+    return preferences.customWindow !== undefined
       ? {
           days: preferences.windowDays,
           custom: preferences.customWindow,
           window: makeCustomUsageWindow(preferences.customWindow),
+          preset,
         }
-      : {
-          days: preferences.windowDays,
-          window: makeWindow(
-            preferences.windowDays,
-            undefined,
-            preferences.windowDays === 1 ? "hour" : "day",
-          ),
-        },
-  );
+      : { days: preferences.windowDays, window: preset, preset };
+  });
   const metric = preferences.metric;
   const showingLimits = metric === "limits";
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -227,7 +228,7 @@ export function UsagePage() {
   const [selectedEnvironmentIds, setSelectedEnvironmentIds] =
     useState<ReadonlySet<EnvironmentId> | null>(null);
   const hiddenProviders = new Set(preferences.hiddenProviders);
-  const { days: windowDays, custom: customBounds, window } = windowSelection;
+  const { days: windowDays, custom: customBounds, window, preset: presetWindow } = windowSelection;
   const isPast24Hours = customBounds === undefined && windowDays === 1;
   const {
     merged: answeredUsage,
@@ -236,7 +237,12 @@ export function UsagePage() {
     shown,
     isPartial,
     refresh,
-  } = useUsage(window, selectedEnvironmentIds, hiddenProviders, customBounds !== undefined);
+  } = useUsage(
+    showingLimits ? presetWindow : window,
+    selectedEnvironmentIds,
+    hiddenProviders,
+    !showingLimits && customBounds !== undefined,
+  );
   const merged = shown?.merged ?? answeredUsage;
   const shownWindow = shown?.window ?? window;
   const shownHourly = shownWindow.resolution === "hour";
@@ -272,10 +278,8 @@ export function UsagePage() {
   const selectWindow = (days: number) => {
     if (!isUsageWindowDays(days)) return;
     updatePreferences({ windowDays: days, customWindow: undefined });
-    setWindowSelection({
-      days,
-      window: makeWindow(days, undefined, days === 1 ? "hour" : "day"),
-    });
+    const nextWindow = makeWindow(days, undefined, days === 1 ? "hour" : "day");
+    setWindowSelection({ days, window: nextWindow, preset: nextWindow });
   };
   const selectCustomWindow = (bounds: CustomUsageBounds) => {
     const nextWindow = makeCustomUsageWindow(bounds);
@@ -284,6 +288,7 @@ export function UsagePage() {
       days: windowDays,
       custom: bounds,
       window: nextWindow,
+      preset: presetWindow,
     });
   };
   const selectMetric = (nextMetric: UsageMetric) => {
@@ -368,6 +373,7 @@ export function UsagePage() {
         days: windowDays,
         ...(customBounds !== undefined ? { custom: customBounds } : {}),
         window: nextWindow,
+        preset: customBounds !== undefined ? presetWindow : nextWindow,
       });
     }
     refreshingRef.current = true;
