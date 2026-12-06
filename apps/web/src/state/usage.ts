@@ -1,9 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import {
   AuthProvidersManageScope,
   AuthDiagnosticsReadScope,
   USAGE_CONTRACT_VERSION,
   type EnvironmentId,
+  type ServerConfig,
   type UsageBucket,
   type UsageAccessRequest,
   type UsageSummary,
@@ -31,6 +33,7 @@ export interface EnvironmentUsageStatus {
   readonly label: string;
   readonly isPending: boolean;
   readonly canReadDiagnostics: boolean;
+  readonly requiresUsageWindowUpdate?: boolean;
   /** Agents still waiting for a usage access answer that this session may save. */
   readonly accessRequests: readonly UsageAccessRequest[];
   readonly isConnected: boolean;
@@ -38,7 +41,21 @@ export interface EnvironmentUsageStatus {
   readonly summary: UsageSummary | null;
 }
 
-const usageByWindowAtom = Atom.family((windowKey: string) =>
+function usageWindowAvailability(
+  input: UsageSummaryInput,
+  phase: EnvironmentConnectionPhase,
+  readInitialConfig: () => ServerConfig | null,
+) {
+  if (input.resolution !== "boundedDay") return "ready";
+  if (phase === "connected") {
+    const config = readInitialConfig();
+    if (config === null) return "pending";
+    return config.usageBoundedDay === true ? "ready" : "unsupported";
+  }
+  return phase === "connecting" || phase === "reconnecting" ? "pending" : "disconnected";
+}
+
+export const usageByWindowAtom = Atom.family((windowKey: string) =>
   Atom.make((get): readonly EnvironmentUsageStatus[] => {
     const input = JSON.parse(windowKey) as UsageSummaryInput;
     const presentations = get(environmentPresentations.presentationsAtom);
@@ -61,6 +78,29 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
           label: presentation.entry.target.label,
           isConnected,
           ...access,
+          accessRequests: [],
+          summary: null,
+        });
+        continue;
+      }
+      // Read the current socket's bootstrap config because presentation config can survive a reconnect.
+      const availability = usageWindowAvailability(input, presentation.connection.phase, () =>
+        get(environmentSession.initialConfigValueAtom(environmentId)),
+      );
+      if (availability !== "ready") {
+        statuses.push({
+          environmentId,
+          label: presentation.entry.target.label,
+          isConnected,
+          isPending: availability === "pending",
+          canReadDiagnostics: false,
+          ...(availability === "unsupported" ? { requiresUsageWindowUpdate: true } : {}),
+          error:
+            availability === "unsupported"
+              ? m(msg("Update this environment to report custom windows longer than 24 hours."))
+              : availability === "disconnected"
+                ? m(msg("This environment is not connected."))
+                : null,
           accessRequests: [],
           summary: null,
         });
@@ -106,11 +146,21 @@ export interface UsageView {
   readonly isPending: boolean;
   readonly shown: {
     readonly window: UsageSummaryInput;
+    readonly custom: boolean;
     readonly merged: MergedUsage;
     readonly environments: readonly EnvironmentUsageStatus[];
   } | null;
   readonly isPartial: boolean;
   readonly refresh: (input?: UsageSummaryInput) => Promise<void>;
+}
+
+/** Every environment settled without a summary, so totals would only be a misleading zero.
+ * An errored environment counts as settled even while a refresh retries it. */
+export function showsUsageErrorsOnly(environments: readonly EnvironmentUsageStatus[]): boolean {
+  return environments.every(
+    (environment) =>
+      environment.summary === null && (environment.error !== null || !environment.isPending),
+  );
 }
 
 export function mergeAnsweredUsage(
@@ -190,6 +240,7 @@ export function useUsage(
   input: UsageSummaryInput,
   selectedEnvironmentIds: ReadonlySet<EnvironmentId> | null = null,
   hiddenProviders: ReadonlySet<UsageProviderKind> = NO_HIDDEN_PROVIDERS,
+  custom = false,
 ): UsageView {
   const windowKey = JSON.stringify({
     sinceDay: input.sinceDay,
@@ -216,20 +267,26 @@ export function useUsage(
   }
   const { selectedEnvironments, merged } = current;
 
-  const refresh = (nextInput?: UsageSummaryInput) =>
-    refreshUsage({
+  const refresh = (nextInput = input) => {
+    const presentations = appAtomRegistry.get(environmentPresentations.presentationsAtom);
+    return refreshUsage({
       registry: appAtomRegistry,
       server: serverEnvironment,
       presentations: environmentPresentations,
       environmentIds: selectedEnvironments
         .filter(
-          (environment) =>
-            environment.canReadDiagnostics &&
-            readEnvironmentScope(environment.environmentId, AuthDiagnosticsReadScope),
+          ({ environmentId }) =>
+            readEnvironmentScope(environmentId, AuthDiagnosticsReadScope) &&
+            usageWindowAvailability(
+              nextInput,
+              presentations.get(environmentId)?.connection.phase ?? "offline",
+              () => appAtomRegistry.get(environmentSession.initialConfigValueAtom(environmentId)),
+            ) === "ready",
         )
         .map(({ environmentId }) => environmentId),
-      input: nextInput ?? (JSON.parse(windowKey) as UsageSummaryInput),
+      input: nextInput,
     });
+  };
 
   const answeredCount = selectedEnvironments.filter(
     (environment) => environment.summary !== null,
@@ -250,11 +307,13 @@ export function useUsage(
     answeredCount > 0 &&
     (lastAnswered?.merged !== merged ||
       lastAnswered.window !== input ||
+      lastAnswered.custom !== custom ||
       !sameSet(lastAnswered.selection, selectedEnvironmentIds) ||
       !sameSet(lastAnswered.hidden, hiddenProviders))
   ) {
     setLastAnswered({
       window: input,
+      custom,
       merged,
       environments: selectedEnvironments,
       selection: selectedEnvironmentIds,
@@ -267,7 +326,7 @@ export function useUsage(
     sameSet(lastAnswered.hidden, hiddenProviders)
       ? lastAnswered
       : null;
-  const fresh = { window: input, merged, environments: selectedEnvironments };
+  const fresh = { window: input, custom, merged, environments: selectedEnvironments };
   const shown = isPending ? kept : fresh;
 
   return {
