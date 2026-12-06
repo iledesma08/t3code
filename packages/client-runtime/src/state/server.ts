@@ -23,6 +23,7 @@ import {
   resolveProviderInstanceEnabled,
   shouldRecommendDatabaseCompaction,
   USAGE_CONTRACT_VERSION,
+  UsageReadError,
   UsageSummary,
   type WorkflowRunsSnapshot,
   WS_METHODS,
@@ -1874,6 +1875,21 @@ export function createServerEnvironmentAtoms<R, E>(
       refreshTrigger: ({ environmentId }) => usageScanSettingsAtom(environmentId),
       execute: Effect.fn("serverEnvironment.usageSummary")(function* (input, emit, previous) {
         const { target } = yield* EnvironmentSupervisor.EnvironmentSupervisor;
+        // A mounted query can restart as soon as the transport replaces its session.
+        const session = input.resolution === "boundedDay" ? yield* currentSession() : null;
+        if (session !== null) {
+          const config = yield* session.initialConfig.pipe(Effect.option);
+          if (Option.getOrUndefined(config)?.usageBoundedDay !== true) {
+            return yield* new UsageReadError({
+              reason: "invalidWindow",
+              detail: "This server does not support bounded daily usage windows.",
+            });
+          }
+        }
+        const readSummary = (input: EnvironmentRpcInput<typeof WS_METHODS.serverGetUsageSummary>) =>
+          session === null
+            ? request(WS_METHODS.serverGetUsageSummary, input)
+            : requestInSession(session, WS_METHODS.serverGetUsageSummary, input);
         const forced = forcedFreshUsageEnvironments.delete(target.environmentId);
         const { maxStaleMs: requestedMaxStaleMs, ...baseInput } = input;
         const readInput = forced
@@ -1888,10 +1904,10 @@ export function createServerEnvironmentAtoms<R, E>(
             };
         const settled = (summary: UsageSummary) =>
           !summary.sources.some((source) => source.refreshing === true);
-        const read = request(WS_METHODS.serverGetUsageSummary, readInput).pipe(
+        const read = readSummary(readInput).pipe(
           Effect.filterOrElse(settled, (summary) =>
             emit(summary).pipe(
-              Effect.andThen(request(WS_METHODS.serverGetUsageSummary, followUpInput)),
+              Effect.andThen(readSummary(followUpInput)),
               Effect.catch((error) =>
                 Effect.logWarning("Could not refresh slow usage sources.").pipe(
                   Effect.annotateLogs({ ...safeErrorLogAttributes(error) }),
@@ -1902,7 +1918,7 @@ export function createServerEnvironmentAtoms<R, E>(
           ),
         );
         if (Option.isSome(previous) || forced) return yield* read;
-        return yield* request(WS_METHODS.serverGetUsageSummary, {
+        return yield* readSummary({
           ...input,
           provisional: true,
         }).pipe(

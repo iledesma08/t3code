@@ -2078,6 +2078,7 @@ export const layerWsRpc = (
           threadSnapshotPagination: true,
           threadFind: true,
           threadFindProgressive: true,
+          usageBoundedDay: true,
           secretProviderSettings: true,
           secretReferences: true,
           secretRequestReferences: true,

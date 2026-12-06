@@ -21503,6 +21503,23 @@
   "53e3445f40979e50": "Läser konversationshistoriken.",
   "c28218a21b0c1bc4": "Frågar Grok Build om kontots användning med API-nyckeln du gav T3 Code.",
   "dd05e52097323d6a": "Läser sessionshistoriken.",
+  "735cd67a666aab80": "Ange en giltig lokal tid.",
+  "672f7f558491db24": "Datum och tider får inte ligga i framtiden.",
+  "6658b7af9942d482": "Sluttiden måste vara efter starttiden.",
+  "061d5957b8532985": ["Välj en period på högst ", ["days"], " dagar."],
+  "f925aacb10e604a5": "Lokal tid",
+  "5d7f5bb9d4480e94": "Välj ett startdatum.",
+  "3bdd2df38c92015f": "Välj ett slutdatum.",
+  "d5937fc0f5ac0d8f": "Välj datum",
+  "f08dc2b1caeacd78": "Startdatum",
+  "30bd9995bafafbf8": "Slutdatum",
+  "94beb42f3b47aa92": "Starttid",
+  "8c96b91470815d4b": "Sluttid",
+  "70626b45a7dfa95e": "Månad",
+  "6fde14d72aded413": "År",
+  "72d1c7bd9f9a10ec": "Föregående månad",
+  "8b20245acb50edfd": "Nästa månad",
+  "053bc9c11b69207e": "Uppdatera den här miljön för att visa användning för anpassade perioder som är längre än 24 timmar.",
   "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
   "5c8b7faca2aff2b3": "I takt med fönstret",
   "3ea87db0d6b77043": "Under takten: utrymme kvar för resten av fönstret",
@@ -22583,5 +22600,7 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"]
+  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
+  "ffb910c63274fbd4": ["Idag, ", ["date"]],
+  "747726b231f0889c": [["label"], ", vald"]
 }
