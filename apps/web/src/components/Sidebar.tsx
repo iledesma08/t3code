@@ -272,6 +272,7 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { SidebarProjectBar } from "./sidebar/SidebarProjectBar";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -3793,6 +3794,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               searchResultCount={searchResultKeys.length}
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
+            />
+            <SidebarProjectBar
+              scopeGroups={scopeGroups}
+              threads={listedThreads}
+              delegatedUnderParent={delegatedUnderParent}
+              projectScopeKeys={projectScopeKeys}
+              onSetProjectScopeKeys={setProjectScopeKeys}
+              onToggleProjectScopeKey={toggleProjectScopeKey}
+              onOpenProjectSettings={openProjectSettings}
+              onOpenAddProject={openAddProjectCommandPalette}
+              onFocus={() => setSearchFocused(false)}
             />
           </SidebarGroup>
         }
