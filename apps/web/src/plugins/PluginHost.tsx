@@ -310,11 +310,13 @@ export function createClientPluginRuntime(environmentId: EnvironmentId, httpBase
         builtin: builtinRenderer,
         ui: pluginUi,
         features: () =>
-          pluginFeatures.snapshot().contributions.filter(({ pluginId }) => {
-            // Builtin ids are `<owner>/<slot>`, and component slots contain a colon themselves.
-            const owner = pluginId.split("/", 1)[0]!;
-            return !owner.includes(":") || owner.startsWith(`${environmentId}:`);
-          }),
+          pluginFeatures.snapshot().contributions.filter(
+            ({ pluginId, slot }) =>
+              !pluginId.includes(":") ||
+              // Builtin ids are `<owner>/<slot>`, and component slots contain a colon themselves.
+              pluginId.endsWith(`/${slot}`) ||
+              pluginId.startsWith(`${environmentId}:`),
+          ),
         register: (contributions) => {
           if (!registrationOpen)
             throw new Error("Feature registration is only available during plugin activation.");
