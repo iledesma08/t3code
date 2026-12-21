@@ -41,21 +41,24 @@ const CSS = `
 .t3-pb-dot[data-kind="done"] { color: var(--success-foreground, #22c55e); }
 .t3-pb-tile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
 .t3-pb-tile-underline { position: absolute; bottom: 0; height: 2px; width: 16px; border-radius: 9999px; background: currentColor; }
-.t3-pb-tooltip { display: flex; flex-direction: column; gap: 2px; }
-.t3-pb-tooltip-row { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground, #888); }
-.t3-pb-tooltip-count { font-variant-numeric: tabular-nums; }
-.t3-pb-status { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
-.t3-pb-status-input, .t3-pb-status-action { color: var(--color-indigo-500, #6366f1); }
-.t3-pb-status-approval, .t3-pb-status-limited { color: var(--warning-foreground, #eab308); }
-.t3-pb-status-request { color: var(--guest-foreground, #a78bfa); }
-.t3-pb-status-failed { color: var(--error-foreground, #ef4444); }
-.t3-pb-status-working, .t3-pb-status-woke { color: var(--info-foreground, #38bdf8); }
-.t3-pb-status-waiting { color: var(--muted-foreground, #888); }
-.t3-pb-status-done { color: var(--success-foreground, #22c55e); }
-.t3-pb-status-snoozed { color: var(--foreground, currentColor); }
 .t3-pb-add { display: flex; width: 28px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--sidebar-muted-foreground, #888); cursor: pointer; }
 .t3-pb-add:hover { background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
 `;
+
+// The tooltip popup portals outside host.style()'s scope, so its content is styled inline.
+const STATUS_COLOR: Record<SidebarProjectBarStatus["kind"], string> = {
+  input: "var(--color-indigo-500, #6366f1)",
+  action: "var(--color-indigo-500, #6366f1)",
+  approval: "var(--warning-foreground, #eab308)",
+  limited: "var(--warning-foreground, #eab308)",
+  request: "var(--guest-foreground, #a78bfa)",
+  failed: "var(--error-foreground, #ef4444)",
+  working: "var(--info-foreground, #38bdf8)",
+  woke: "var(--info-foreground, #38bdf8)",
+  waiting: "var(--muted-foreground, #888)",
+  done: "var(--success-foreground, #22c55e)",
+  snoozed: "var(--foreground, currentColor)",
+};
 
 function revealTile(tile: HTMLButtonElement | null) {
   tile?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -164,13 +167,28 @@ export default function activate(host: WebPluginHost) {
 
   function tooltipContent(name: string, statuses: readonly SidebarProjectBarStatus[]) {
     return (
-      <span className="t3-pb-tooltip">
+      <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span>{name}</span>
         {statuses.map((status) => (
-          <span key={status.label} className="t3-pb-tooltip-row">
-            <span className={`t3-pb-status t3-pb-status-${status.kind}`} />
+          <span
+            key={status.label}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              color: "var(--muted-foreground, #888)",
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 9999,
+                background: STATUS_COLOR[status.kind],
+              }}
+            />
             {status.label}
-            <span className="t3-pb-tooltip-count">{status.count}</span>
+            <span style={{ fontVariantNumeric: "tabular-nums" }}>{status.count}</span>
           </span>
         ))}
       </span>

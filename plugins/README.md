@@ -4,9 +4,9 @@ Run the web or desktop app from [the project bar branch](https://github.com/iled
 
 ## Install
 
-1. On the machine running your T3 environment, copy the entire [project-bar](./project-bar) folder into that environment’s `userdata/plugins/` directory. The manifest should be at `userdata/plugins/project-bar/plugin.json`. Use a real copy because the loader rejects symlinks.
+1. On the machine running your T3 environment, copy the entire [local.project-bar](./local.project-bar) folder into that environment’s `userdata/plugins/` directory. The manifest should be at `userdata/plugins/local.project-bar/plugin.json`. Keep the folder name, because T3 Code rejects a plugin whose folder does not match its manifest ID. Use a real copy because the loader rejects symlinks.
 2. Open **Settings → Plugins** for that environment. Select **Refresh** if the server was already running.
-3. Enable **Project bar**. Review the source and select **Trust this version** on each device where you want the bar.
+3. Enable **Project bar**. Select **Review access**, check the source, and select **Trust this version** on each device where you want the bar.
 
 The bar appears under search when you have at least two selectable project groups. Click a project to filter threads. Shift-click to add or remove a project. Click the only selected project again or choose **All projects** to clear the filter. Right-click a project to open its settings. Hover over a tile for status counts.
 
@@ -14,4 +14,4 @@ Disable **Project bar** in **Settings → Plugins** to hide it. To update, repla
 
 ## Develop a plugin
 
-Fork collaborators can add a sibling directory under `plugins/` with a unique manifest ID and a web entry. For local edits, **Trust local development** also authorizes future changes to that plugin. Use it only for code you control.
+Fork collaborators, including [ValenFelizia](https://github.com/ValenFelizia), can add a sibling directory under `plugins/`. Name it after its unique manifest ID and give it a web entry. For local edits, **Trust local development** also authorizes future changes to that plugin. Use it only for code you control.
