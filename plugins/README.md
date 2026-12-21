@@ -1,0 +1,17 @@
+# Project bar for T3 Code
+
+Run the web or desktop app from [the project bar branch](https://github.com/iledesma08/t3code/tree/t3/project-bar-frontend-plugin). It extends the experimental plugin system in [PR #40222](https://github.com/pingdotgg/t3code/pull/40222) with a `sidebar.project-bar` slot. The plugin requires that slot. Mobile clients are unchanged.
+
+## Install
+
+1. On the machine running your T3 environment, copy the entire [project-bar](./project-bar) folder into that environment’s `userdata/plugins/` directory. The manifest should be at `userdata/plugins/project-bar/plugin.json`. Use a real copy because the loader rejects symlinks.
+2. Open **Settings → Plugins** for that environment. Select **Refresh** if the server was already running.
+3. Enable **Project bar**. Review the source and select **Trust this version** on each device where you want the bar.
+
+The bar appears under search when you have at least two selectable project groups. Click a project to filter threads. Shift-click to add or remove a project. Click the only selected project again or choose **All projects** to clear the filter. Right-click a project to open its settings. Hover over a tile for status counts.
+
+Disable **Project bar** in **Settings → Plugins** to hide it. To update, replace the copied folder, refresh, and review the new version.
+
+## Develop a plugin
+
+Fork collaborators can add a sibling directory under `plugins/` with a unique manifest ID and a web entry. For local edits, **Trust local development** also authorizes future changes to that plugin. Use it only for code you control.

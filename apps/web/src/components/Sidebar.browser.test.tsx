@@ -1,5 +1,9 @@
 import type { SidebarProjectBarProps } from "@t3tools/plugin-sdk/web";
-import { PluginEnvironmentContext, pluginFeatures } from "../plugins/features";
+import {
+  PluginEnvironmentContext,
+  PluginRecoveryContext,
+  pluginFeatures,
+} from "../plugins/features";
 import { useUiStateStore } from "../uiStateStore";
 import { buildSidebarProjectBarProps } from "./sidebar/sidebarProjectBarModel";
 import appCss from "../index.css?inline";
@@ -92,16 +96,20 @@ it("only builds the project bar while installed and applies its scope actions", 
   const initial = useUiStateStore.getState();
   stack.defer(() => useUiStateStore.setState(initial, true));
   initial.setSidebarProjectScopeKeys([]);
-  vi.mocked(useProjects).mockReturnValue([project("alpha"), project("beta")]);
+  const projects = [project("alpha"), project("beta")];
+  vi.mocked(useProjects).mockReturnValue(projects);
   vi.mocked(buildSidebarProjectBarProps).mockClear();
   const environmentId = EnvironmentId.make("local");
-  await using screen = await render(
-    <PluginEnvironmentContext value={environmentId}>
-      <SidebarProvider>
-        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-      </SidebarProvider>
-    </PluginEnvironmentContext>,
+  const sidebar = (environment = environmentId, recovery = false) => (
+    <PluginEnvironmentContext value={environment}>
+      <PluginRecoveryContext value={recovery}>
+        <SidebarProvider>
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </SidebarProvider>
+      </PluginRecoveryContext>
+    </PluginEnvironmentContext>
   );
+  await using screen = await render(sidebar());
   expect(buildSidebarProjectBarProps).not.toHaveBeenCalled();
   function Bar(props: SidebarProjectBarProps) {
     return (
@@ -111,6 +119,10 @@ it("only builds the project bar while installed and applies its scope actions", 
             type="button"
             key={tile.key}
             aria-pressed={tile.selected}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              props.onOpenProjectSettings(tile.key);
+            }}
             onClick={(event) => props.onSelectProject(tile.key, { shiftKey: event.shiftKey })}
           >
             {tile.name}
@@ -132,6 +144,19 @@ it("only builds the project bar while installed and applies its scope actions", 
   const alpha = screen.getByRole("button", { name: "alpha", exact: true });
   const beta = screen.getByRole("button", { name: "beta", exact: true });
   await userEvent.click(alpha);
+  const header = screen
+    .getByRole("button", { name: "New thread", exact: true })
+    .element()
+    .closest('[data-sidebar="group"]');
+  expect(header?.contains(alpha.element())).toBe(true);
+  const alphaKey = useUiStateStore.getState().sidebarProjectScopeKeys[0];
+  expect(alphaKey).toBeDefined();
+  using navigate = vi.spyOn(screen.router!, "navigate").mockResolvedValue(undefined);
+  await userEvent.click(alpha, { button: "right" });
+  expect(navigate).toHaveBeenCalledWith({
+    to: "/projects/$projectKey",
+    params: { projectKey: alphaKey },
+  });
   await expect.element(alpha).toHaveAttribute("aria-pressed", "true");
   await userEvent.click(beta, { modifiers: ["Shift"] });
   await expect.element(alpha).toHaveAttribute("aria-pressed", "true");
@@ -141,6 +166,19 @@ it("only builds the project bar while installed and applies its scope actions", 
   await expect.element(beta).toHaveAttribute("aria-pressed", "false");
   await userEvent.click(screen.getByText("Add from bar"));
   expect(openCommandPalette).toHaveBeenCalledWith({ open: "add-project" });
+  vi.mocked(buildSidebarProjectBarProps).mockClear();
+  await screen.rerender(sidebar(EnvironmentId.make("remote")));
+  await expect.element(alpha).not.toBeInTheDocument();
+  await screen.rerender(sidebar(environmentId, true));
+  await expect.element(alpha).not.toBeInTheDocument();
+  expect(buildSidebarProjectBarProps).not.toHaveBeenCalled();
+  vi.mocked(useProjects).mockReturnValue(projects.slice(0, 1));
+  await screen.rerender(sidebar());
+  await expect.element(alpha).not.toBeInTheDocument();
+  expect(buildSidebarProjectBarProps).not.toHaveBeenCalled();
+  vi.mocked(useProjects).mockReturnValue(projects);
+  await screen.rerender(sidebar());
+  await expect.element(alpha).toBeInTheDocument();
   vi.mocked(buildSidebarProjectBarProps).mockClear();
   await act(async () => unregister());
   await expect.element(alpha).not.toBeInTheDocument();

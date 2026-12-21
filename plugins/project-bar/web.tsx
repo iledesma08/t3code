@@ -1,0 +1,339 @@
+import type {
+  SidebarProjectBarProject,
+  SidebarProjectBarProps,
+  SidebarProjectBarStatus,
+  WebPluginHost,
+} from "@t3tools/plugin-sdk/web";
+import { useEffect, useRef, type ComponentType, type MouseEvent, type ReactNode } from "react";
+
+const PROJECT_FAVICON_SLOT = "component:components/ProjectFavicon/ProjectFavicon";
+const HEADER_BUTTON_SLOT =
+  "component:components/sidebar/SidebarThreadHeader/SidebarHeaderIconButton";
+const TOOLTIP_SLOT = "component:components/ui/tooltip/Tooltip";
+const TOOLTIP_TRIGGER_SLOT = "component:components/ui/tooltip/TooltipTrigger";
+const TOOLTIP_POPUP_SLOT = "component:components/ui/tooltip/TooltipPopup";
+
+const CSS = `
+.t3-pb-bar { display: flex; align-items: center; gap: 2px; padding-top: 4px; }
+.t3-pb-strip { display: flex; min-width: 0; flex: 1; gap: 2px; overflow-x: auto; padding: 4px 0; overscroll-behavior-x: contain; scrollbar-width: none; }
+.t3-pb-strip::-webkit-scrollbar { display: none; }
+.t3-pb-tile { position: relative; display: flex; height: 36px; min-width: 36px; max-width: 160px; flex-shrink: 0; cursor: pointer; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--sidebar-muted-foreground, #888); outline: none; padding: 0 6px; font: inherit; }
+.t3-pb-tile[data-show-name="false"] { padding: 0; }
+.t3-pb-tile:hover { background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
+.t3-pb-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--ring, #888); }
+.t3-pb-tile[data-selected="true"] { border-color: var(--border, rgba(127,127,127,.35)); background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
+.t3-pb-tile-icon { position: relative; display: flex; flex-shrink: 0; }
+.t3-pb-all-icon, .t3-pb-plus-icon { width: 18px; height: 18px; }
+.t3-pb-favicon { width: 24px; height: 24px; }
+.t3-pb-fallback-icon { width: 24px; height: 24px; border-radius: 6px; background: var(--muted, rgba(127,127,127,.2)); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
+.t3-pb-glow { position: absolute; inset: 0; border-radius: 6px; opacity: .85; pointer-events: none; }
+.t3-pb-glow[data-kind="failed"] { box-shadow: 0 0 9px 2px var(--error, #ef4444); }
+.t3-pb-glow[data-kind="attention"] { box-shadow: 0 0 9px 2px var(--warning, #eab308); }
+.t3-pb-dot { position: absolute; display: flex; width: 10px; height: 10px; align-items: center; justify-content: center; border-radius: 9999px; pointer-events: none; }
+.t3-pb-dot-top { top: -3px; }
+.t3-pb-dot-bottom { bottom: -3px; background: var(--sidebar, transparent); }
+.t3-pb-dot-core { width: 8px; height: 8px; border-radius: 9999px; background: currentColor; }
+.t3-pb-dot[data-kind="limited"] { background: var(--sidebar, transparent); color: var(--warning, #eab308); }
+.t3-pb-dot[data-kind="snoozed"] { color: var(--foreground, currentColor); }
+.t3-pb-dot[data-kind="snoozed"] svg { width: 12px; height: 12px; overflow: visible; }
+.t3-pb-dot[data-kind="waiting"] { color: var(--muted-foreground, #888); }
+.t3-pb-dot[data-kind="working"] { color: var(--info-foreground, #38bdf8); }
+.t3-pb-dot[data-kind="done"] { color: var(--success-foreground, #22c55e); }
+.t3-pb-tile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
+.t3-pb-tile-underline { position: absolute; bottom: 0; height: 2px; width: 16px; border-radius: 9999px; background: currentColor; }
+.t3-pb-tooltip { display: flex; flex-direction: column; gap: 2px; }
+.t3-pb-tooltip-row { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground, #888); }
+.t3-pb-tooltip-count { font-variant-numeric: tabular-nums; }
+.t3-pb-status { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+.t3-pb-status-input, .t3-pb-status-action { color: var(--color-indigo-500, #6366f1); }
+.t3-pb-status-approval, .t3-pb-status-limited { color: var(--warning-foreground, #eab308); }
+.t3-pb-status-request { color: var(--guest-foreground, #a78bfa); }
+.t3-pb-status-failed { color: var(--error-foreground, #ef4444); }
+.t3-pb-status-working, .t3-pb-status-woke { color: var(--info-foreground, #38bdf8); }
+.t3-pb-status-waiting { color: var(--muted-foreground, #888); }
+.t3-pb-status-done { color: var(--success-foreground, #22c55e); }
+.t3-pb-status-snoozed { color: var(--foreground, currentColor); }
+.t3-pb-add { display: flex; width: 28px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--sidebar-muted-foreground, #888); cursor: pointer; }
+.t3-pb-add:hover { background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
+`;
+
+function revealTile(tile: HTMLButtonElement | null) {
+  tile?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function LayersIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="t3-pb-all-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+      <path d="m22 12.5-9.17 4.16a2 2 0 0 1-1.66 0L2 12.5" />
+      <path d="m22 17.5-9.17 4.16a2 2 0 0 1-1.66 0L2 17.5" />
+    </svg>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="t3-pb-plus-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </svg>
+  );
+}
+
+type FaviconComponent = ComponentType<{
+  project: SidebarProjectBarProject;
+  className?: string;
+}>;
+type HeaderButtonComponent = ComponentType<{
+  label: string;
+  onClick: () => void;
+  children?: ReactNode;
+}>;
+
+function FallbackFavicon({
+  project,
+  className,
+}: {
+  project: SidebarProjectBarProject;
+  className?: string;
+}) {
+  return (
+    <span className={`t3-pb-fallback-icon ${className ?? ""}`} aria-hidden="true">
+      {project.title.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+function FallbackHeaderButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <button type="button" aria-label={label} className="t3-pb-add" onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+export default function activate(host: WebPluginHost) {
+  const hasBuiltin = (slot: string) => host.features().some((entry) => entry.slot === slot);
+  const ProjectFavicon: FaviconComponent = hasBuiltin(PROJECT_FAVICON_SLOT)
+    ? host.builtin<{ project: SidebarProjectBarProject; className?: string }>(PROJECT_FAVICON_SLOT)
+    : FallbackFavicon;
+  const HeaderButton: HeaderButtonComponent = hasBuiltin(HEADER_BUTTON_SLOT)
+    ? host.builtin<{ label: string; onClick: () => void; children?: ReactNode }>(HEADER_BUTTON_SLOT)
+    : FallbackHeaderButton;
+  const Tooltip = hasBuiltin(TOOLTIP_SLOT)
+    ? host.builtin<{ children?: ReactNode }>(TOOLTIP_SLOT)
+    : null;
+  const TooltipTrigger = hasBuiltin(TOOLTIP_TRIGGER_SLOT)
+    ? host.builtin<{ render?: ReactNode; children?: ReactNode }>(TOOLTIP_TRIGGER_SLOT)
+    : null;
+  const TooltipPopup = hasBuiltin(TOOLTIP_POPUP_SLOT)
+    ? host.builtin<{ side?: "top" | "bottom" | "left" | "right"; children?: ReactNode }>(
+        TOOLTIP_POPUP_SLOT,
+      )
+    : null;
+
+  function statusSummary(statuses: readonly SidebarProjectBarStatus[]) {
+    return statuses.map((status) => `${status.label} ${status.count}`).join(", ");
+  }
+
+  function tooltipContent(name: string, statuses: readonly SidebarProjectBarStatus[]) {
+    return (
+      <span className="t3-pb-tooltip">
+        <span>{name}</span>
+        {statuses.map((status) => (
+          <span key={status.label} className="t3-pb-tooltip-row">
+            <span className={`t3-pb-status t3-pb-status-${status.kind}`} />
+            {status.label}
+            <span className="t3-pb-tooltip-count">{status.count}</span>
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  function ProjectTile(props: {
+    readonly name: string;
+    readonly statuses: readonly SidebarProjectBarStatus[];
+    readonly selected: boolean;
+    readonly showName: boolean;
+    readonly onClick: (event: MouseEvent) => void;
+    readonly onContextMenu?: (event: MouseEvent) => void;
+    readonly children: ReactNode;
+  }) {
+    const kinds = new Set(props.statuses.map((status) => status.kind));
+    const highlight = kinds.has("failed")
+      ? "failed"
+      : (["input", "action", "approval", "request"] as const).some((kind) => kinds.has(kind))
+        ? "attention"
+        : undefined;
+    const top = (["snoozed", "limited"] as const).filter((kind) => kinds.has(kind));
+    const bottom = (["waiting", "working", "done"] as const).filter(
+      (kind) => kinds.has(kind) || (kind === "working" && kinds.has("woke")),
+    );
+    const ariaLabel = [props.name, statusSummary(props.statuses)].filter(Boolean).join(", ");
+    const buttonProps = {
+      ref: props.selected ? revealTile : undefined,
+      type: "button" as const,
+      className: "t3-pb-tile",
+      "data-selected": props.selected,
+      "data-show-name": props.showName,
+      "data-highlight": highlight,
+      "aria-pressed": props.selected,
+      "aria-label": ariaLabel,
+      title: Tooltip && TooltipTrigger && TooltipPopup ? undefined : ariaLabel,
+      onClick: props.onClick,
+      onContextMenu: props.onContextMenu,
+    };
+    const content = (
+      <>
+        <span className="t3-pb-tile-icon">
+          {highlight ? (
+            <span aria-hidden="true" className="t3-pb-glow" data-kind={highlight} />
+          ) : null}
+          {props.children}
+          {top.map((kind, index) => (
+            <span
+              key={kind}
+              aria-hidden="true"
+              data-dot={kind}
+              className="t3-pb-dot t3-pb-dot-top"
+              data-kind={kind}
+              style={{ left: -3 + index * 6, zIndex: top.length - index }}
+            >
+              {kind === "snoozed" ? (
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M21 14.5A9.5 9.5 0 1 1 9.5 3a8 8 0 0 0 11.5 11.5z"
+                    fill="currentColor"
+                    stroke="var(--sidebar)"
+                    strokeWidth={4}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                  />
+                </svg>
+              ) : (
+                <span className="t3-pb-dot-core" />
+              )}
+            </span>
+          ))}
+          {bottom.map((kind, index) => (
+            <span
+              key={kind}
+              aria-hidden="true"
+              data-dot={kind}
+              className="t3-pb-dot t3-pb-dot-bottom"
+              data-kind={kind}
+              style={{ right: -3 + index * 5, zIndex: bottom.length - index }}
+            >
+              <span className="t3-pb-dot-core" />
+            </span>
+          ))}
+        </span>
+        {props.showName ? <span className="t3-pb-tile-name">{props.name}</span> : null}
+        {props.selected ? <span aria-hidden="true" className="t3-pb-tile-underline" /> : null}
+      </>
+    );
+    if (!Tooltip || !TooltipTrigger || !TooltipPopup) {
+      return <button {...buttonProps}>{content}</button>;
+    }
+    return (
+      <Tooltip>
+        <TooltipTrigger render={<button {...buttonProps} />}>{content}</TooltipTrigger>
+        <TooltipPopup side="bottom">{tooltipContent(props.name, props.statuses)}</TooltipPopup>
+      </Tooltip>
+    );
+  }
+
+  function ProjectBar(props: SidebarProjectBarProps) {
+    const labels = {
+      projects: props.labels?.projects ?? "Projects",
+      allProjects: props.labels?.allProjects ?? "All projects",
+      addProject: props.labels?.addProject ?? "Add project",
+    };
+    const stripRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+      const strip = stripRef.current;
+      if (!strip) return;
+      const onWheel = (event: WheelEvent) => {
+        if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+        if (strip.scrollWidth <= strip.clientWidth) return;
+        let delta = event.deltaY;
+        if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
+        if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= strip.clientWidth;
+        strip.scrollLeft += delta;
+        event.preventDefault();
+      };
+      strip.addEventListener("wheel", onWheel, { passive: false });
+      return () => strip.removeEventListener("wheel", onWheel);
+    }, [props.tiles.length >= 2]);
+    if (props.tiles.length < 2) return null;
+    return (
+      <div role="group" aria-label={labels.projects} className="t3-pb-bar">
+        <ProjectTile
+          name={labels.allProjects}
+          statuses={props.allProjects.statuses}
+          selected={props.allProjects.selected}
+          showName={false}
+          onClick={() => props.onSelectProject(null)}
+        >
+          <LayersIcon />
+        </ProjectTile>
+        <div ref={stripRef} data-testid="sidebar-project-bar-strip" className="t3-pb-strip">
+          {props.tiles.map((tile) => (
+            <ProjectTile
+              key={tile.key}
+              name={tile.name}
+              statuses={tile.statuses}
+              selected={tile.selected}
+              showName={tile.selected}
+              onClick={(event) => props.onSelectProject(tile.key, { shiftKey: event.shiftKey })}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                props.onOpenProjectSettings(tile.key);
+              }}
+            >
+              <ProjectFavicon project={tile.project} className="t3-pb-favicon" />
+            </ProjectTile>
+          ))}
+        </div>
+        <HeaderButton label={labels.addProject} onClick={props.onOpenAddProject}>
+          <PlusIcon />
+        </HeaderButton>
+      </div>
+    );
+  }
+
+  host.style(CSS);
+  host.register([
+    {
+      slot: "sidebar.project-bar",
+      component: ProjectBar,
+    },
+  ]);
+}

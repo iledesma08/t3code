@@ -1,0 +1,10 @@
+{
+  "id": "local.project-bar",
+  "apiVersion": 1,
+  "name": "Project bar",
+  "version": "1.0.0",
+  "description": "Adds a quick project bar with thread status dots to the sidebar.",
+  "sourceUrl": "https://github.com/iledesma08/t3code",
+  "permissions": ["ui"],
+  "entries": { "web": "web.tsx" }
+}
