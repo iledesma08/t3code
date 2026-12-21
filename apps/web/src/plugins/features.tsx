@@ -265,6 +265,21 @@ class FeatureErrorBoundary extends Component<
   }
 }
 
+export function useHasEnvironmentPluginContribution(slot: string) {
+  const environmentId = useContext(PluginEnvironmentContext);
+  const recovery = useContext(PluginRecoveryContext);
+  const contributions = useSyncExternalStore(
+    featureSlotSubscriber(slot),
+    () => slotSnapshot(slot),
+    () => slotSnapshot(slot),
+  );
+  return (
+    !recovery &&
+    environmentId !== null &&
+    contributions.some((entry) => entry.pluginId.startsWith(`${environmentId}:`))
+  );
+}
+
 export function PluginSlot<Props extends object>({
   slot,
   props,

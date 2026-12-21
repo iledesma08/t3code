@@ -1,3 +1,7 @@
+import type { SidebarProjectBarProps } from "@t3tools/plugin-sdk/web";
+import { PluginEnvironmentContext, pluginFeatures } from "../plugins/features";
+import { useUiStateStore } from "../uiStateStore";
+import { buildSidebarProjectBarProps } from "./sidebar/sidebarProjectBarModel";
 import appCss from "../index.css?inline";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -80,6 +84,68 @@ function project(id: string): Project {
     scripts: [],
   };
 }
+
+vi.mock("./sidebar/sidebarProjectBarModel", { spy: true });
+
+it("only builds the project bar while installed and applies its scope actions", async () => {
+  using stack = new DisposableStack();
+  const initial = useUiStateStore.getState();
+  stack.defer(() => useUiStateStore.setState(initial, true));
+  initial.setSidebarProjectScopeKeys([]);
+  vi.mocked(useProjects).mockReturnValue([project("alpha"), project("beta")]);
+  vi.mocked(buildSidebarProjectBarProps).mockClear();
+  const environmentId = EnvironmentId.make("local");
+  await using screen = await render(
+    <PluginEnvironmentContext value={environmentId}>
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>
+    </PluginEnvironmentContext>,
+  );
+  expect(buildSidebarProjectBarProps).not.toHaveBeenCalled();
+  function Bar(props: SidebarProjectBarProps) {
+    return (
+      <div>
+        {props.tiles.map((tile) => (
+          <button
+            type="button"
+            key={tile.key}
+            aria-pressed={tile.selected}
+            onClick={(event) => props.onSelectProject(tile.key, { shiftKey: event.shiftKey })}
+          >
+            {tile.name}
+          </button>
+        ))}
+        <button type="button" onClick={() => props.onSelectProject(null)}>
+          Reset bar
+        </button>
+        <button type="button" onClick={props.onOpenAddProject}>
+          Add from bar
+        </button>
+      </div>
+    );
+  }
+  const unregister = pluginFeatures.register(`${environmentId}:test-bar#1`, [
+    { slot: "sidebar.project-bar", id: "default", load: () => Bar },
+  ]);
+  stack.defer(unregister);
+  const alpha = screen.getByRole("button", { name: "alpha", exact: true });
+  const beta = screen.getByRole("button", { name: "beta", exact: true });
+  await userEvent.click(alpha);
+  await expect.element(alpha).toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(beta, { modifiers: ["Shift"] });
+  await expect.element(alpha).toHaveAttribute("aria-pressed", "true");
+  await expect.element(beta).toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(screen.getByText("Reset bar"));
+  await expect.element(alpha).toHaveAttribute("aria-pressed", "false");
+  await expect.element(beta).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(screen.getByText("Add from bar"));
+  expect(openCommandPalette).toHaveBeenCalledWith({ open: "add-project" });
+  vi.mocked(buildSidebarProjectBarProps).mockClear();
+  await act(async () => unregister());
+  await expect.element(alpha).not.toBeInTheDocument();
+  expect(buildSidebarProjectBarProps).not.toHaveBeenCalled();
+});
 
 describe("sidebar header new thread", () => {
   it.each([

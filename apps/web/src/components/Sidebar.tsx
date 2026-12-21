@@ -258,6 +258,9 @@ import {
 import { SidebarContent, SidebarGroup, useSidebar } from "./ui/sidebar";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { SidebarProjectBarSlot } from "./sidebar/SidebarProjectBarSlot";
+import { buildSidebarProjectBarProps } from "./sidebar/sidebarProjectBarModel";
+import { useHasEnvironmentPluginContribution } from "~/plugins/features";
 import { TooltipProvider } from "./ui/tooltip";
 import {
   composerDraftHasUserContent,
@@ -909,9 +912,38 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
+function ActiveProjectBar(
+  input: Omit<
+    Parameters<typeof buildSidebarProjectBarProps>[0],
+    "localLastVisitedAtById" | "now" | "resolve" | "snoozedLabel" | "labels"
+  >,
+) {
+  const localLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
+  const clock = useSnoozeWakeClock(input.threads);
+  const resolve = useMessages();
+  const gt = useGT();
+  return (
+    <SidebarProjectBarSlot
+      {...buildSidebarProjectBarProps({
+        ...input,
+        localLastVisitedAtById,
+        now: new Date(clock).toISOString(),
+        resolve,
+        snoozedLabel: gt("Snoozed", { $context: "sidebar section" }),
+        labels: {
+          projects: gt("Projects"),
+          allProjects: gt("All projects"),
+          addProject: gt("Add project"),
+        },
+      })}
+    />
+  );
+}
+
 export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
+  const hasProjectBar = useHasEnvironmentPluginContribution("sidebar.project-bar");
   const {
     projects,
     serverConfigs,
@@ -3272,6 +3304,27 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
             />
+            {hasProjectBar && scopeGroups.length >= 2 ? (
+              <ActiveProjectBar
+                scopeGroups={scopeGroups}
+                threads={listedThreads}
+                delegatedUnderParent={delegatedUnderParent}
+                projectScopeKeys={projectScopeKeys}
+                onSelectProject={(key, options) => {
+                  if (key === null) setProjectScopeKeys([]);
+                  else if (options?.shiftKey) toggleProjectScopeKey(key);
+                  else
+                    setProjectScopeKeys(
+                      projectScopeKeys.length === 1 && projectScopeKeys[0] === key ? [] : [key],
+                    );
+                }}
+                onOpenProjectSettings={(key) => {
+                  const group = scopeGroups.find((item) => item.projectKey === key);
+                  if (group) openProjectSettings(group);
+                }}
+                onOpenAddProject={openAddProjectCommandPalette}
+              />
+            ) : null}
           </SidebarGroup>
         }
       >
