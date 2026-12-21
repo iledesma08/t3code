@@ -117,6 +117,7 @@ import {
   lastCustomChartDay,
   makeCustomUsageWindow,
   type CustomUsageBounds,
+  withRecentCustomWindow,
 } from "./usageCustomWindow.logic";
 import {
   readUsagePagePreferences,
@@ -292,7 +293,10 @@ export function UsagePage() {
   };
   const selectCustomWindow = (bounds: CustomUsageBounds) => {
     const nextWindow = makeCustomUsageWindow(bounds);
-    updatePreferences({ customWindow: bounds, lastCustomWindow: bounds });
+    updatePreferences({
+      customWindow: bounds,
+      recentCustomWindows: withRecentCustomWindow(preferences.recentCustomWindows ?? [], bounds),
+    });
     setWindowSelection({
       days: windowDays,
       custom: bounds,
@@ -518,8 +522,7 @@ export function UsagePage() {
             </ToggleGroup>
             <UsageCustomWindow
               bounds={customBounds}
-              lastBounds={preferences.lastCustomWindow}
-              selectedEnvironmentIds={selectedEnvironmentIds}
+              recent={preferences.recentCustomWindows}
               onSave={saveCustomWindow}
             />
           </>
@@ -583,8 +586,7 @@ export function UsagePage() {
             </Select>
             <UsageCustomWindow
               bounds={customBounds}
-              lastBounds={preferences.lastCustomWindow}
-              selectedEnvironmentIds={selectedEnvironmentIds}
+              recent={preferences.recentCustomWindows}
               onSave={saveCustomWindow}
             />
           </>

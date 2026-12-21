@@ -1,5 +1,4 @@
-import { MAX_CUSTOM_USAGE_WINDOW_MS, type EnvironmentId } from "@t3tools/contracts";
-import { useAtomValue } from "@effect/atom-react";
+import { MAX_CUSTOM_USAGE_WINDOW_MS } from "@t3tools/contracts";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { PencilIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
@@ -7,8 +6,6 @@ import { flushSync } from "react-dom";
 
 import { useClientSettings } from "../../hooks/useSettings";
 import { resolveHour12 } from "../../timestampFormat";
-import { useDelegatedUnderParent, useQuietThreadShells } from "../../state/entities";
-import { allEnvironmentShellsBootstrappedAtom } from "../../state/shell";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -22,7 +19,6 @@ import {
   localDay,
   localUsageInstant,
   localUsageTime,
-  recentUsageSessions,
   type CustomUsageBounds,
 } from "./usageCustomWindow.logic";
 
@@ -36,6 +32,7 @@ interface DraftEndpoint {
 type Draft = Readonly<Record<Endpoint, DraftEndpoint>>;
 
 const EMPTY_ENDPOINT: DraftEndpoint = { time: "00:00" };
+const NO_RECENT: readonly CustomUsageBounds[] = [];
 const FIRST_MONTH = new Date(2000, 0, 1);
 const ERROR_MESSAGES = {
   invalidTime: msg("Enter a valid local time."),
@@ -57,13 +54,12 @@ function draftInstant({ day, time, saved }: DraftEndpoint) {
 
 export function UsageCustomWindow({
   bounds,
-  lastBounds,
-  selectedEnvironmentIds = null,
+  recent = NO_RECENT,
   onSave,
 }: {
   readonly bounds: CustomUsageBounds | undefined;
-  readonly lastBounds?: CustomUsageBounds | undefined;
-  readonly selectedEnvironmentIds?: ReadonlySet<EnvironmentId> | null;
+  /** Windows saved before, newest first. */
+  readonly recent?: readonly CustomUsageBounds[] | undefined;
   readonly onSave: (bounds: CustomUsageBounds) => void;
 }) {
   const gt = useGT();
@@ -104,7 +100,7 @@ export function UsageCustomWindow({
   function changeOpen(nextOpen: boolean) {
     if (nextOpen) {
       const today = new Date();
-      const initial = bounds ?? lastBounds;
+      const initial = bounds ?? recent[0];
       const start = draftEndpoint(initial?.sinceTime);
       const end = draftEndpoint(initial?.untilTime);
       setDraft({ start, end });
@@ -153,10 +149,10 @@ export function UsageCustomWindow({
             <XIcon aria-hidden />
           </PopoverClose>
         </div>
-        {open && (
-          <RecentSessions
+        {open && recent.length > 0 && (
+          <RecentWindows
             bounds={bounds}
-            selectedEnvironmentIds={selectedEnvironmentIds}
+            recent={recent}
             onSelect={(entry) => {
               onSave(entry);
               setOpen(false);
@@ -277,34 +273,22 @@ export function UsageCustomWindow({
   );
 }
 
-function RecentSessions({
+function RecentWindows({
   bounds,
-  selectedEnvironmentIds,
+  recent,
   onSelect,
 }: {
   readonly bounds: CustomUsageBounds | undefined;
-  readonly selectedEnvironmentIds: ReadonlySet<EnvironmentId> | null;
+  readonly recent: readonly CustomUsageBounds[];
   readonly onSelect: (bounds: CustomUsageBounds) => void;
 }) {
   const gt = useGT();
   const locale = useFormattingLocale();
   const hour12 = useClientSettings((settings) => resolveHour12(settings.timestampFormat));
-  const threads = useQuietThreadShells();
-  const delegated = useDelegatedUnderParent();
-  const loaded = useAtomValue(allEnvironmentShellsBootstrappedAtom);
-  const [openedAt] = useState(() => Date.now());
-  const current = recentUsageSessions(threads, selectedEnvironmentIds, delegated, openedAt);
-  // Held once every thread list has loaded, so a session that finishes cannot move the rows
-  // under the pointer.
-  const [held, setHeld] = useState<typeof current | null>(null);
-  if (loaded && held === null) setHeld(current);
-  const sessions = held ?? current;
-  if (sessions.length === 0) return null;
   return (
     <div className="mt-2">
-      <div className="text-xs text-muted-foreground">{gt`Recent sessions`}</div>
-      {sessions.map((session) => {
-        const { bounds: entry } = session;
+      <div className="text-xs text-muted-foreground">{gt`Recent windows`}</div>
+      {recent.map((entry) => {
         const formatted = formatUsageWindowBounds(
           entry.sinceTime,
           entry.untilTime,
@@ -326,20 +310,15 @@ function RecentSessions({
           bounds?.sinceTime === entry.sinceTime && bounds.untilTime === entry.untilTime;
         return (
           <Button
-            key={session.id}
+            key={`${entry.sinceTime}/${entry.untilTime}`}
             variant="ghost"
             size="micro"
-            aria-label={`${session.title}: ${range}`}
-            title={`${session.title}: ${range}`}
             aria-pressed={active}
             data-pressed={active ? "" : undefined}
-            className="w-full min-w-0 justify-between"
+            className="w-full min-w-0 justify-start"
             onClick={() => onSelect(entry)}
           >
-            <span dir="auto" className="min-w-0 truncate">
-              {session.title}
-            </span>
-            <span className="shrink-0 text-muted-foreground">{range}</span>
+            <span className="min-w-0 truncate">{range}</span>
           </Button>
         );
       })}

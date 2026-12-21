@@ -23492,7 +23492,7 @@
   "053bc9c11b69207e": "Update this environment to report custom windows longer than 24 hours.",
   "ffb910c63274fbd4": ["Today, ", ["date"]],
   "747726b231f0889c": [["label"], ", selected"],
+  "fee8a78bac78396a": "Recent windows",
   "22f257d19888e1d5": "Now",
-  "cf2dfeffc59ebb7c": "Set",
-  "08412ff14130cd96": "Recent sessions"
+  "cf2dfeffc59ebb7c": "Set"
 }

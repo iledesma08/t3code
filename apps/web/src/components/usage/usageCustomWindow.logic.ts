@@ -1,6 +1,3 @@
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { MAX_CUSTOM_USAGE_WINDOW_MS, UsageDay, type UsageSummaryInput } from "@t3tools/contracts";
 
 const HOUR_MS = 60 * 60 * 1_000;
@@ -173,37 +170,16 @@ export function formatUsageWindowBounds(
   };
 }
 
-export function recentUsageSessions(
-  threads: readonly EnvironmentThreadShell[],
-  environments: ReadonlySet<EnvironmentId> | null,
-  delegatedUnderParent: ReadonlySet<string>,
-  now: number,
-) {
-  // Scoped before the list filter, which drops a moved thread's source copy only when the thread
-  // it continues as is among the rows it was given.
-  const scoped =
-    environments === null
-      ? threads
-      : threads.filter((thread) => environments.has(thread.environmentId));
-  return filterVisibleThreadListThreads(scoped, { delegatedUnderParent })
-    .flatMap((thread) => {
-      const run = thread.latestRun;
-      if (thread.delegatedFrom != null || run === null) return [];
-      const working =
-        thread.runtime?.activeRunId != null || (run.startedAt !== null && run.completedAt === null);
-      if (!working && run.completedAt === null) return [];
-      const endedAt = working ? now : Date.parse(run.completedAt ?? "");
-      const start = Math.floor(Date.parse(thread.createdAt) / 60_000) * 60_000;
-      const end = Math.min(Math.ceil(endedAt / 60_000) * 60_000, now);
-      if (!Number.isFinite(start) || !Number.isFinite(end)) return [];
-      const bounds = {
-        sinceTime: new Date(start).toISOString(),
-        untilTime: new Date(end).toISOString(),
-      };
-      return customUsageBoundsError(bounds, now) === null
-        ? [{ id: `${thread.environmentId}:${thread.id}`, title: thread.title, bounds, endedAt }]
-        : [];
-    })
-    .sort((a, b) => b.endedAt - a.endedAt)
-    .slice(0, 5);
+const MAX_RECENT_CUSTOM_WINDOWS = 5;
+
+export function withRecentCustomWindow(
+  recent: readonly CustomUsageBounds[],
+  bounds: CustomUsageBounds,
+): readonly CustomUsageBounds[] {
+  return [
+    bounds,
+    ...recent.filter(
+      (entry) => entry.sinceTime !== bounds.sinceTime || entry.untilTime !== bounds.untilTime,
+    ),
+  ].slice(0, MAX_RECENT_CUSTOM_WINDOWS);
 }
