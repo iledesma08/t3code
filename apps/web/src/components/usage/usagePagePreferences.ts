@@ -6,7 +6,7 @@ import {
   customUsageBoundsError,
   withRecentCustomWindow,
   type CustomUsageBounds,
-} from "./usageCustomWindow.logic";
+} from "@t3tools/client-runtime/state/usage-custom-window";
 
 const STORAGE_KEY = "t3code:usage-page-preferences:v1";
 const CustomUsageBoundsSchema = Schema.Struct({

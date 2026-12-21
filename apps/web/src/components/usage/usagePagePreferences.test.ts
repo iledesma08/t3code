@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { withRecentCustomWindow } from "./usageCustomWindow.logic";
+import { withRecentCustomWindow } from "@t3tools/client-runtime/state/usage-custom-window";
 import { readUsagePagePreferences, saveUsagePagePreferences } from "./usagePagePreferences";
 
 const now = Date.parse("2025-02-01T00:00:00Z");
