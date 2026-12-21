@@ -64,12 +64,25 @@ export interface SidebarProjectBarProps {
   readonly onOpenAddProject: () => void;
 }
 
+export interface ThreadDetailsOpenInRepository {
+  readonly url: string;
+  /** Host-localized label, such as "Open in GitHub". */
+  readonly label: string;
+  readonly Icon?: ComponentType<{ readonly className?: string }>;
+}
+
+export interface ThreadDetailsOpenInProps {
+  readonly environmentId: EnvironmentId;
+  readonly repository: ThreadDetailsOpenInRepository | null;
+}
+
 /** Add exact slot props with module augmentation; other loaded slots remain discoverable. */
 export interface PluginFeatureProps {
   "chat.composer.banners": ComposerBannerContributionProps;
   "app.banner": { threadRef?: ScopedThreadRef | null };
   "chat.banner": { threadRef?: ScopedThreadRef | null };
   "sidebar.project-bar": SidebarProjectBarProps;
+  "thread-details.open-in": ThreadDetailsOpenInProps;
 }
 export interface BuiltinRendererApi {
   <Slot extends keyof PluginFeatureProps>(slot: Slot): ComponentType<PluginFeatureProps[Slot]>;

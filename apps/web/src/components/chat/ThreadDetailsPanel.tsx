@@ -24,6 +24,8 @@ import { T, useGT } from "gt-react";
 import { useState, type ComponentProps } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
+import { ThreadDetailsOpenInSlot } from "./ThreadDetailsOpenInSlot";
+import { buildThreadDetailsOpenInProps } from "./threadDetailsOpenInModel";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
@@ -225,14 +227,24 @@ export function BuiltinThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                     ) : null}
 
                     {show.openIn ? (
-                      <OpenInPicker
-                        keybindings={props.keybindings}
-                        environmentId={props.environmentId}
-                        availableEditors={props.availableEditors}
-                        openInCwd={props.gitCwd}
-                        enableShortcut={props.openInShortcutEnabled}
-                        displayMode="panel"
-                      />
+                      <>
+                        <OpenInPicker
+                          keybindings={props.keybindings}
+                          environmentId={props.environmentId}
+                          availableEditors={props.availableEditors}
+                          openInCwd={props.gitCwd}
+                          enableShortcut={props.openInShortcutEnabled}
+                          displayMode="panel"
+                        />
+                        <ThreadDetailsOpenInSlot
+                          {...buildThreadDetailsOpenInProps({
+                            environmentId: props.environmentId,
+                            identity: project?.repositoryIdentity,
+                            label: (providerName) =>
+                              gt("Open in {editor}", { editor: providerName }),
+                          })}
+                        />
+                      </>
                     ) : null}
 
                     {show.scripts && props.activeProjectScripts ? (
