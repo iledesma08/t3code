@@ -5,8 +5,9 @@ import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { threadPullRequestSearchTerms } from "@t3tools/shared/threadPullRequests";
 import * as React from "react";
-import { msg } from "gt-react";
+import { msg, useGT } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
+import { parseTimestampDate } from "../timestampFormat";
 import {
   isAtomCommandInterrupted,
   type AtomCommandResult,
@@ -1001,6 +1002,86 @@ export function resolveSidebarRowStatus(
   // A runtime failure without a failed run has nothing to date it, so it stays.
   if (status !== "failed" || thread.latestRun?.status !== "failed") return status;
   return hasUnseenRunFailure(thread) ? status : "ready";
+}
+
+/** The row's top status badge, shared by sidebar rows and the project bar. */
+export function resolveSidebarThreadTopStatus(input: {
+  readonly thread: SidebarThreadSummary;
+  readonly lastVisitedAt: string | undefined;
+  readonly wokeAt: string | null;
+  readonly gt: ReturnType<typeof useGT>;
+}) {
+  const { thread, lastVisitedAt, wokeAt, gt } = input;
+  const isUnread = hasUnseenCompletion({ ...thread, lastVisitedAt });
+  const status = resolveSidebarRowStatus({ ...thread, lastVisitedAt });
+  const lastVisitedDate = lastVisitedAt === undefined ? null : parseTimestampDate(lastVisitedAt);
+  const wokeAtDate = wokeAt === null ? null : parseTimestampDate(wokeAt);
+  const isWoke =
+    wokeAtDate !== null &&
+    (lastVisitedDate === null || lastVisitedDate < wokeAtDate) &&
+    thread.settledOverride !== "settled";
+  const topStatus =
+    status === "preparing" || status === "working"
+      ? {
+          label:
+            status === "preparing"
+              ? gt("Setting up")
+              : thread.goal?.status === "active"
+                ? gt("Goal", { $context: "thread status: working on a goal" })
+                : gt("Working", { $context: "thread status" }),
+          icon: "working" as const,
+          className: "text-info-foreground",
+        }
+      : status === "waiting"
+        ? {
+            label: gt("Waiting", { $context: "thread status" }),
+            icon: "waiting" as const,
+            className: "text-muted-foreground",
+          }
+        : status === "approval"
+          ? {
+              label: gt("Approval", { $context: "thread status: needs approval" }),
+              icon: "approval" as const,
+              className: "text-warning-foreground",
+            }
+          : status === "input"
+            ? {
+                label: gt("Input", { $context: "thread status: needs user input" }),
+                icon: "input" as const,
+                className: "text-indigo-600 dark:text-indigo-300",
+              }
+            : status === "request"
+              ? {
+                  label: gt("Request", { $context: "thread status: guest request" }),
+                  icon: "request" as const,
+                  className: "text-guest-foreground",
+                }
+              : status === "limited"
+                ? {
+                    label: gt("Limited", { $context: "thread status: usage limited" }),
+                    icon: "failed" as const,
+                    className: "text-warning-foreground",
+                  }
+                : status === "failed"
+                  ? {
+                      label: gt("Failed", { $context: "thread status" }),
+                      icon: "failed" as const,
+                      className: "text-error-foreground",
+                    }
+                  : isWoke
+                    ? {
+                        label: gt("Woke", { $context: "thread status: woke from snooze" }),
+                        icon: "woke" as const,
+                        className: "text-warning-foreground",
+                      }
+                    : isUnread
+                      ? {
+                          label: gt("Done", { $context: "thread status" }),
+                          icon: "done" as const,
+                          className: "text-success-foreground",
+                        }
+                      : null;
+  return { isUnread, status, isWoke, topStatus };
 }
 
 /** What the window title says the open thread is doing, in the words its announcer uses. */

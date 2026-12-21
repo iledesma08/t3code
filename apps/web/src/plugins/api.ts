@@ -1,5 +1,6 @@
 import type { ComponentProps, ComponentType } from "react";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { SidebarProjectBarProps } from "@t3tools/plugin-sdk/web";
 
 export type { PluginUiApi } from "./ui";
 export type { PluginPanelContext, PluginPanelProps, PluginPanelRegistration } from "./panels";
@@ -91,6 +92,7 @@ export interface PluginFeatureProps extends Record<SettingsFeature, Record<strin
   usage: ComponentProps<typeof import("../components/usage/UsagePage").UsagePage>;
   "app.banner": { threadRef?: ScopedThreadRef | null };
   "chat.banner": { threadRef?: ScopedThreadRef | null };
+  "sidebar.project-bar": SidebarProjectBarProps;
 }
 
 export interface BuiltinRendererApi {

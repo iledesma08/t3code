@@ -13,11 +13,63 @@ export interface ComposerBannerContributionProps {
   readonly threadRef: ScopedThreadRef | null;
 }
 
+export type SidebarProjectBarStatusKind =
+  | "input"
+  | "action"
+  | "approval"
+  | "request"
+  | "failed"
+  | "limited"
+  | "working"
+  | "waiting"
+  | "done"
+  | "woke"
+  | "snoozed";
+
+export interface SidebarProjectBarStatus {
+  readonly kind: SidebarProjectBarStatusKind;
+  readonly label: string;
+  readonly count: number;
+}
+
+export interface SidebarProjectBarProject {
+  readonly environmentId: EnvironmentId;
+  readonly workspaceRoot: string;
+  readonly title: string;
+  readonly faviconPath?: string | null;
+  readonly projectIcon?: unknown;
+}
+
+export interface SidebarProjectBarTile {
+  readonly key: string;
+  readonly name: string;
+  readonly project: SidebarProjectBarProject;
+  readonly selected: boolean;
+  readonly statuses: readonly SidebarProjectBarStatus[];
+}
+
+export interface SidebarProjectBarProps {
+  readonly tiles: readonly SidebarProjectBarTile[];
+  readonly allProjects: {
+    readonly selected: boolean;
+    readonly statuses: readonly SidebarProjectBarStatus[];
+  };
+  readonly labels: {
+    readonly projects: string;
+    readonly allProjects: string;
+    readonly addProject: string;
+  };
+  readonly onSelectProject: (key: string | null, options?: { readonly shiftKey?: boolean }) => void;
+  readonly onOpenProjectSettings: (key: string) => void;
+  readonly onOpenAddProject: () => void;
+}
+
 /** Add exact slot props with module augmentation; other loaded slots remain discoverable. */
 export interface PluginFeatureProps {
   "chat.composer.banners": ComposerBannerContributionProps;
   "app.banner": { threadRef?: ScopedThreadRef | null };
   "chat.banner": { threadRef?: ScopedThreadRef | null };
+  "sidebar.project-bar": SidebarProjectBarProps;
 }
 export interface BuiltinRendererApi {
   <Slot extends keyof PluginFeatureProps>(slot: Slot): ComponentType<PluginFeatureProps[Slot]>;
