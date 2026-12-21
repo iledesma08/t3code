@@ -136,7 +136,7 @@ export interface DraftState extends WebhookDedupeDraft {
   readonly scheduleMode: ScheduleMode;
   readonly intervalMinutes: string;
   readonly timeOfDay: string;
-  /** Local date and time as a `datetime-local` input value, such as 2026-11-02T15:00. */
+  /** Local date and time, such as 2026-11-02T15:00. Either side of the T is empty until chosen. */
   readonly runAt: string;
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
@@ -173,7 +173,7 @@ export const WEBHOOK_SIGNATURE_DEFAULTS = {
   signaturePrefix: "sha256=",
 } as const;
 
-/** Formats a date as a `datetime-local` input value in the browser's time zone. */
+/** Formats a date as `YYYY-MM-DDTHH:MM` in the browser's time zone. */
 export function toDateTimeLocalValue(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -260,7 +260,7 @@ export function scheduleFromDraft(
     const saved = draft.savedRunAt ? new Date(draft.savedRunAt) : null;
     if (saved !== null && toDateTimeLocalValue(saved) === draft.runAt)
       return { type: "once", runAt: draft.savedRunAt };
-    // A `datetime-local` value has no offset. In an hour that repeats when clocks go
+    // The draft's local time has no offset. In an hour that repeats when clocks go
     // back, keep the saved time's offset; otherwise Date reads it as local time.
     const withSavedOffset =
       saved === null

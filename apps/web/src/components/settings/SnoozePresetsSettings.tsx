@@ -25,7 +25,6 @@ import {
 } from "./SnoozePresetsSettings.logic";
 import { formatShortTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import {
   NumberField,
   NumberFieldDecrement,
@@ -34,6 +33,7 @@ import {
   NumberFieldInput,
 } from "../ui/number-field";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { TimePicker } from "../ui/time-picker";
 import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
@@ -296,8 +296,12 @@ function SnoozePresetList(props: {
         const list = event.currentTarget;
         const next = event.relatedTarget;
         if (list.contains(next)) return;
-        // Select popups portal out of the list, so focus moving into one is not leaving it.
-        if (next instanceof Element && next.closest('[data-slot="select-popup"]')) return;
+        // Popups portal out of the list, so focus moving into one is not leaving it.
+        if (
+          next instanceof Element &&
+          next.closest('[data-slot="select-popup"], [data-slot="popover-popup"]')
+        )
+          return;
         // Waits for the amount field's blur commit, and skips its Enter blur-and-refocus.
         queueMicrotask(() => {
           if (!list.contains(document.activeElement)) props.onSettle();
@@ -414,17 +418,13 @@ function SnoozePresetFields(props: {
           <span className="text-xs text-muted-foreground">
             {gt({ context: "before a time of day, as in: Monday at 09:00" })`at`}
           </span>
-          <Input
-            nativeInput
+          <TimePicker
             size="sm"
-            type="time"
             className="w-32"
             aria-label={gt({ context: "time of day" })`Time`}
             value={preset.time}
-            onChange={(event) => {
-              if (/^\d{2}:\d{2}$/.test(event.target.value)) {
-                onChange({ ...preset, time: event.target.value });
-              }
+            onChange={(time) => {
+              if (time !== "") onChange({ ...preset, time });
             }}
           />
         </div>

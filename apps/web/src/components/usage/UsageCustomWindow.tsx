@@ -8,8 +8,8 @@ import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
-import { Input } from "../ui/input";
 import { Popover, PopoverClose, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
+import { TimePicker } from "../ui/time-picker";
 import {
   cachedFormatter,
   customUsageBoundsError,
@@ -154,17 +154,15 @@ export function UsageCustomWindow({
                     <span className="text-xs font-normal text-muted-foreground">{dateLabel}</span>
                   </span>
                 </Button>
-                <Input
+                <TimePicker
                   ref={endpoint === "start" ? startTimeRef : endTimeRef}
-                  nativeInput
                   size="compact"
-                  type="time"
                   aria-label={endpoint === "start" ? gt`Start time` : gt`End time`}
                   aria-invalid={instant === null || (instant !== undefined && instant > now)}
                   value={time}
                   disabled={day === undefined}
-                  onChange={(event) => {
-                    setDraft({ ...draft, [endpoint]: { day, time: event.target.value } });
+                  onChange={(next) => {
+                    setDraft({ ...draft, [endpoint]: { day, time: next } });
                     setNow(new Date());
                   }}
                 />
@@ -215,9 +213,13 @@ export function UsageCustomWindow({
           </PopoverClose>
           <Button
             size="sm"
-            disabled={!nextBounds || Boolean(error)}
+            // Not `disabled`: a typed time commits when focus leaves its field, and a disabled
+            // button would swallow the click that does so.
+            aria-disabled={!nextBounds || Boolean(error) || undefined}
+            // That commit can rewrap the status and move this button before the pointer is released.
+            onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
             onClick={() => {
-              if (!nextBounds) return;
+              if (!nextBounds || error) return;
               const saveNow = new Date();
               setNow(saveNow);
               if (customUsageBoundsError(nextBounds, saveNow.getTime())) return;

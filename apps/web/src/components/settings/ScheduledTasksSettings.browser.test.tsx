@@ -340,6 +340,36 @@ describe("ScheduledTasksSettings", () => {
       }),
     );
   });
+  it("saves a one-time run at the picked date and typed time", async () => {
+    setupEffortTask();
+    state.tasks = [
+      {
+        ...state.tasks[0]!,
+        schedule: { type: "once", runAt: new Date(2030, 10, 10, 15, 30).toISOString() },
+      },
+    ];
+    await using _screen = await render(<ScheduledTasksSettings taskId={task.id} />);
+    await page.getByRole("button", { name: "Run on" }).click();
+    await page.getByRole("button", { name: /November 14/ }).click();
+    const time = page.getByRole("textbox", { name: "Time" });
+    await expect.element(time).toHaveValue("03:30 PM");
+    const save = page.getByRole("button", { name: "Save task" });
+    await time.clear();
+    await save.click();
+    expect(state.upsert).not.toHaveBeenCalled();
+
+    await time.fill("8:45 pm");
+    await save.click();
+    await vi.waitFor(() =>
+      expect(state.upsert).toHaveBeenLastCalledWith(expect.anything(), {
+        environmentId,
+        input: expect.objectContaining({
+          schedule: { type: "once", runAt: new Date(2030, 10, 14, 20, 45).toISOString() },
+        }),
+      }),
+    );
+  });
+
   it("creates on a permitted secondary and reacts to permission changes", async () => {
     setup();
     state.secondary = true;

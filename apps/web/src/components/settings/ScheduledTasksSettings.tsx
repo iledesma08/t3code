@@ -141,6 +141,7 @@ import {
   type ScheduleMode,
   type WorkspaceMode,
 } from "./scheduledTasksSettings.logic";
+import { DatePicker } from "../ui/date-picker";
 import { Label } from "../ui/label";
 import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "../ui/menu";
 import { ToggleGroup, Toggle } from "../ui/toggle-group";
@@ -173,6 +174,7 @@ import {
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
+import { TimePicker } from "../ui/time-picker";
 import { Textarea } from "../ui/textarea";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { useSearchableSetting } from "./settingsSearch";
@@ -1725,6 +1727,7 @@ function ScheduledTaskEditorForm({
     tasksQuery.data !== null &&
     !tasksQuery.data.tasks.some((entry) => entry.id === draft.editingId);
   const runAtZone = scheduleTimeZoneLabel(tasksQuery.data?.timeZone);
+  const [runDate = "", runTime = ""] = draft.runAt.split("T");
   const liveTask = tasksQuery.data
     ? (tasksQuery.data.tasks.find((entry) => entry.id === draft.editingId) ?? null)
     : task;
@@ -2470,18 +2473,29 @@ function ScheduledTaskEditorForm({
                 ) : null}
               </div>
             ) : draft.scheduleMode === "once" ? (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="scheduled-task-run-at">
                   <T context="a date and time">Run on</T>
                 </Label>
-                <Input
-                  type="datetime-local"
-                  id="scheduled-task-run-at"
-                  nativeInput
-                  className="w-56"
-                  value={draft.runAt}
-                  onChange={(event) =>
-                    setDraft((current) => ({ ...current, runAt: event.target.value }))
+                <div className="w-40">
+                  <DatePicker
+                    id="scheduled-task-run-at"
+                    value={runDate ? new Date(`${runDate}T00:00`) : undefined}
+                    popupLabel={gt`Select date`}
+                    onChange={(day) =>
+                      setDraft((current) => ({
+                        ...current,
+                        runAt: `${toDateTimeLocalValue(day).slice(0, 10)}T${runTime}`,
+                      }))
+                    }
+                  />
+                </div>
+                <TimePicker
+                  className="w-32"
+                  aria-label={gt({ context: "time of day" })`Time`}
+                  value={runTime}
+                  onChange={(time) =>
+                    setDraft((current) => ({ ...current, runAt: `${runDate}T${time}` }))
                   }
                 />
               </div>
@@ -2491,18 +2505,14 @@ function ScheduledTaskEditorForm({
                   <Label htmlFor="scheduled-task-time">
                     <T>Run at</T>
                   </Label>
-                  <Input
-                    type="time"
+                  <TimePicker
                     id="scheduled-task-time"
                     aria-describedby={
                       runAtZone === undefined ? undefined : "scheduled-task-time-zone"
                     }
-                    nativeInput
                     className="w-32"
                     value={draft.timeOfDay}
-                    onChange={(event) =>
-                      setDraft((current) => ({ ...current, timeOfDay: event.target.value }))
-                    }
+                    onChange={(timeOfDay) => setDraft((current) => ({ ...current, timeOfDay }))}
                   />
                   {runAtZone === undefined ? null : (
                     <span id="scheduled-task-time-zone" className="text-xs text-muted-foreground">

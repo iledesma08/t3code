@@ -30,6 +30,7 @@ import {
   type ResponseStreamingMode,
   type QuitConfirmationMode,
   SidebarProjectSortOrder,
+  type TimePickerStyle,
   ScreenReaderAnnouncements,
   ToolCallVisibility,
 } from "@t3tools/contracts/settings";
@@ -168,6 +169,11 @@ const TIMESTAMP_FORMAT_LABELS = {
   locale: msg("System default"),
   "12-hour": msg("12-hour"),
   "24-hour": msg("24-hour"),
+};
+
+const TIME_PICKER_STYLE_LABELS: Record<TimePickerStyle, string | Msg> = {
+  dial: msg("Clock dial"),
+  digital: msg({ context: "time picker style" })`Digital`,
 };
 
 const DIFF_LAYOUT_LABELS: Record<DiffLayout, string | Msg> = {
@@ -523,6 +529,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.timestampFormat !== DEFAULT_UNIFIED_SETTINGS.timestampFormat
       ? [gt`Time format`]
       : []),
+    ...(settings.timePickerStyle !== DEFAULT_UNIFIED_SETTINGS.timePickerStyle
+      ? [gt`Time picker`]
+      : []),
     ...(settings.notificationMode !== DEFAULT_UNIFIED_SETTINGS.notificationMode
       ? [gt`Thread notifications`]
       : []),
@@ -724,6 +733,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       language: DEFAULT_UNIFIED_SETTINGS.language,
       usageLimitsShowUsed: DEFAULT_UNIFIED_SETTINGS.usageLimitsShowUsed,
       timestampFormat: DEFAULT_UNIFIED_SETTINGS.timestampFormat,
+      timePickerStyle: DEFAULT_UNIFIED_SETTINGS.timePickerStyle,
       notificationMode: DEFAULT_UNIFIED_SETTINGS.notificationMode,
       inAppNotificationsEnabled: DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled,
       wordWrap: DEFAULT_UNIFIED_SETTINGS.wordWrap,
@@ -1270,6 +1280,44 @@ export function GeneralSettingsPanel() {
                 </SelectItem>
                 <SelectItem hideIndicator value="24-hour">
                   {m(TIMESTAMP_FORMAT_LABELS["24-hour"])}
+                </SelectItem>
+              </SelectPopup>
+            </Select>
+          }
+        />
+        <SettingsRow
+          {...setting("time-picker")}
+          description={<T>Choose times on a clock dial or from digital lists.</T>}
+          resetAction={
+            settings.timePickerStyle !== DEFAULT_UNIFIED_SETTINGS.timePickerStyle ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset time picker to default`}
+                onClick={() =>
+                  updateSettings({
+                    timePickerStyle: DEFAULT_UNIFIED_SETTINGS.timePickerStyle,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings.timePickerStyle}
+              onValueChange={(value) => {
+                if (value === "dial" || value === "digital") {
+                  updateSettings({ timePickerStyle: value });
+                }
+              }}
+            >
+              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Time picker`}>
+                <SelectValue>{m(TIME_PICKER_STYLE_LABELS[settings.timePickerStyle])}</SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem hideIndicator value="dial">
+                  {m(TIME_PICKER_STYLE_LABELS.dial)}
+                </SelectItem>
+                <SelectItem hideIndicator value="digital">
+                  {m(TIME_PICKER_STYLE_LABELS.digital)}
                 </SelectItem>
               </SelectPopup>
             </Select>
