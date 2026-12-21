@@ -1,4 +1,5 @@
 import { MAX_CUSTOM_USAGE_WINDOW_MS, type EnvironmentId } from "@t3tools/contracts";
+import { useAtomValue } from "@effect/atom-react";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { PencilIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
@@ -7,6 +8,7 @@ import { flushSync } from "react-dom";
 import { useClientSettings } from "../../hooks/useSettings";
 import { resolveHour12 } from "../../timestampFormat";
 import { useDelegatedUnderParent, useQuietThreadShells } from "../../state/entities";
+import { allEnvironmentShellsBootstrappedAtom } from "../../state/shell";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -25,9 +27,15 @@ import {
 } from "./usageCustomWindow.logic";
 
 type Endpoint = "start" | "end";
-type Draft = Readonly<Record<Endpoint, { readonly day?: Date; readonly time: string }>>;
+interface DraftEndpoint {
+  readonly day?: Date;
+  readonly time: string;
+  /** The saved instant, seconds included, until the endpoint is edited. */
+  readonly saved?: Date;
+}
+type Draft = Readonly<Record<Endpoint, DraftEndpoint>>;
 
-const EMPTY_ENDPOINT = { time: "00:00" };
+const EMPTY_ENDPOINT: DraftEndpoint = { time: "00:00" };
 const FIRST_MONTH = new Date(2000, 0, 1);
 const ERROR_MESSAGES = {
   invalidTime: msg("Enter a valid local time."),
@@ -36,11 +44,15 @@ const ERROR_MESSAGES = {
   duration: (days: number) => msg`Choose a window of at most ${{ days }} days.`,
 };
 
-function draftEndpoint(instant: string | undefined) {
+function draftEndpoint(instant: string | undefined): DraftEndpoint {
   if (instant === undefined) return EMPTY_ENDPOINT;
   const day = new Date(instant);
   if (Number.isNaN(day.getTime())) return EMPTY_ENDPOINT;
-  return { day, time: localUsageTime(day) };
+  return { day, time: localUsageTime(day), saved: day };
+}
+
+function draftInstant({ day, time, saved }: DraftEndpoint) {
+  return saved ?? (day && localUsageInstant(day, time));
 }
 
 export function UsageCustomWindow({
@@ -67,8 +79,8 @@ export function UsageCustomWindow({
   const startTimeRef = useRef<HTMLInputElement>(null);
   const endTimeRef = useRef<HTMLInputElement>(null);
 
-  const start = draft.start.day && localUsageInstant(draft.start.day, draft.start.time);
-  const end = draft.end.day && localUsageInstant(draft.end.day, draft.end.time);
+  const start = draftInstant(draft.start);
+  const end = draftInstant(draft.end);
   const nextBounds =
     start && end ? { sinceTime: start.toISOString(), untilTime: end.toISOString() } : undefined;
   const error =
@@ -97,7 +109,7 @@ export function UsageCustomWindow({
       const end = draftEndpoint(initial?.untilTime);
       setDraft({ start, end });
       setEditing("start");
-      setMonth("day" in start ? start.day : today);
+      setMonth(start.day ?? today);
       setNow(today);
     }
     setOpen(nextOpen);
@@ -185,7 +197,7 @@ export function UsageCustomWindow({
                   value={time}
                   disabled={day === undefined}
                   onChange={(next) => {
-                    setDraft({ ...draft, [endpoint]: { day, time: next } });
+                    if (next !== time) setDraft({ ...draft, [endpoint]: { day, time: next } });
                     setNow(new Date());
                   }}
                 />
@@ -279,9 +291,14 @@ function RecentSessions({
   const hour12 = useClientSettings((settings) => resolveHour12(settings.timestampFormat));
   const threads = useQuietThreadShells();
   const delegated = useDelegatedUnderParent();
-  const [sessions] = useState(() =>
-    recentUsageSessions(threads, selectedEnvironmentIds, delegated, Date.now()),
-  );
+  const loaded = useAtomValue(allEnvironmentShellsBootstrappedAtom);
+  const [openedAt] = useState(() => Date.now());
+  const current = recentUsageSessions(threads, selectedEnvironmentIds, delegated, openedAt);
+  // Held once every thread list has loaded, so a session that finishes cannot move the rows
+  // under the pointer.
+  const [held, setHeld] = useState<typeof current | null>(null);
+  if (loaded && held === null) setHeld(current);
+  const sessions = held ?? current;
   if (sessions.length === 0) return null;
   return (
     <div className="mt-2">

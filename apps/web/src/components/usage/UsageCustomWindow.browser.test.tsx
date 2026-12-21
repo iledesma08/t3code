@@ -106,11 +106,11 @@ it("drops unreadable text with the end it belonged to, and saves a corrected tim
   }
 });
 
-it("restores the last window after a preset", async () => {
+it("opens on the last window and saves it unchanged, seconds included", async () => {
   __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, timestampFormat: "24-hour" });
   const recent = {
-    sinceTime: new Date(2026, 10, 10, 9).toISOString(),
-    untilTime: new Date(2026, 10, 11, 10).toISOString(),
+    sinceTime: new Date(2026, 10, 10, 9, 0, 12).toISOString(),
+    untilTime: new Date(2026, 10, 10, 9, 0, 47).toISOString(),
   };
   const save = vi.fn();
   await using screen = await render(
@@ -157,7 +157,8 @@ it("applies a recent session window and closes", async () => {
       lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: "session" },
       delegatedFrom: null,
       createdAt,
-      latestRun: { completedAt },
+      latestRun: { startedAt: createdAt, completedAt },
+      runtime: null,
     },
   ] as unknown as ReturnType<typeof entities.useQuietThreadShells>);
   using _delegated = vi.spyOn(entities, "useDelegatedUnderParent").mockReturnValue(new Set());

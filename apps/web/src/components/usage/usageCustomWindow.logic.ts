@@ -179,28 +179,31 @@ export function recentUsageSessions(
   delegatedUnderParent: ReadonlySet<string>,
   now: number,
 ) {
-  return filterVisibleThreadListThreads(threads, { delegatedUnderParent })
-    .filter(
-      (thread) =>
-        thread.delegatedFrom == null &&
-        thread.latestRun !== null &&
-        (environments === null || environments.has(thread.environmentId)),
-    )
+  // Scoped before the list filter, which drops a moved thread's source copy only when the thread
+  // it continues as is among the rows it was given.
+  const scoped =
+    environments === null
+      ? threads
+      : threads.filter((thread) => environments.has(thread.environmentId));
+  return filterVisibleThreadListThreads(scoped, { delegatedUnderParent })
     .flatMap((thread) => {
+      const run = thread.latestRun;
+      if (thread.delegatedFrom != null || run === null) return [];
+      const working =
+        thread.runtime?.activeRunId != null || (run.startedAt !== null && run.completedAt === null);
+      if (!working && run.completedAt === null) return [];
+      const endedAt = working ? now : Date.parse(run.completedAt ?? "");
       const start = Math.floor(Date.parse(thread.createdAt) / 60_000) * 60_000;
-      const completed = thread.latestRun?.completedAt;
-      const end = completed
-        ? Math.min(Math.ceil(Date.parse(completed) / 60_000) * 60_000, now)
-        : now;
+      const end = Math.min(Math.ceil(endedAt / 60_000) * 60_000, now);
       if (!Number.isFinite(start) || !Number.isFinite(end)) return [];
       const bounds = {
         sinceTime: new Date(start).toISOString(),
         untilTime: new Date(end).toISOString(),
       };
       return customUsageBoundsError(bounds, now) === null
-        ? [{ id: `${thread.environmentId}:${thread.id}`, title: thread.title, bounds, end }]
+        ? [{ id: `${thread.environmentId}:${thread.id}`, title: thread.title, bounds, endedAt }]
         : [];
     })
-    .sort((a, b) => b.end - a.end)
+    .sort((a, b) => b.endedAt - a.endedAt)
     .slice(0, 5);
 }
