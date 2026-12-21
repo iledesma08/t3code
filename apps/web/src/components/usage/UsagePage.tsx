@@ -292,7 +292,7 @@ export function UsagePage() {
   };
   const selectCustomWindow = (bounds: CustomUsageBounds) => {
     const nextWindow = makeCustomUsageWindow(bounds);
-    updatePreferences({ customWindow: bounds });
+    updatePreferences({ customWindow: bounds, lastCustomWindow: bounds });
     setWindowSelection({
       days: windowDays,
       custom: bounds,
@@ -516,7 +516,12 @@ export function UsagePage() {
                 </Toggle>
               ))}
             </ToggleGroup>
-            <UsageCustomWindow bounds={customBounds} onSave={saveCustomWindow} />
+            <UsageCustomWindow
+              bounds={customBounds}
+              lastBounds={preferences.lastCustomWindow}
+              selectedEnvironmentIds={selectedEnvironmentIds}
+              onSave={saveCustomWindow}
+            />
           </>
         )}
         <ToggleGroup
@@ -576,7 +581,12 @@ export function UsagePage() {
                 ))}
               </SelectPopup>
             </Select>
-            <UsageCustomWindow bounds={customBounds} onSave={saveCustomWindow} />
+            <UsageCustomWindow
+              bounds={customBounds}
+              lastBounds={preferences.lastCustomWindow}
+              selectedEnvironmentIds={selectedEnvironmentIds}
+              onSave={saveCustomWindow}
+            />
           </>
         )}
         <Select

@@ -1,3 +1,6 @@
+import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { MAX_CUSTOM_USAGE_WINDOW_MS, UsageDay, type UsageSummaryInput } from "@t3tools/contracts";
 
 const HOUR_MS = 60 * 60 * 1_000;
@@ -168,4 +171,36 @@ export function formatUsageWindowBounds(
     start: formatUsageDateTime(sinceTime, timeZone, hour12, locale, includeYear),
     end: formatUsageDateTime(untilTime, timeZone, hour12, locale, includeYear),
   };
+}
+
+export function recentUsageSessions(
+  threads: readonly EnvironmentThreadShell[],
+  environments: ReadonlySet<EnvironmentId> | null,
+  delegatedUnderParent: ReadonlySet<string>,
+  now: number,
+) {
+  return filterVisibleThreadListThreads(threads, { delegatedUnderParent })
+    .filter(
+      (thread) =>
+        thread.delegatedFrom == null &&
+        thread.latestRun !== null &&
+        (environments === null || environments.has(thread.environmentId)),
+    )
+    .flatMap((thread) => {
+      const start = Math.floor(Date.parse(thread.createdAt) / 60_000) * 60_000;
+      const completed = thread.latestRun?.completedAt;
+      const end = completed
+        ? Math.min(Math.ceil(Date.parse(completed) / 60_000) * 60_000, now)
+        : now;
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return [];
+      const bounds = {
+        sinceTime: new Date(start).toISOString(),
+        untilTime: new Date(end).toISOString(),
+      };
+      return customUsageBoundsError(bounds, now) === null
+        ? [{ id: `${thread.environmentId}:${thread.id}`, title: thread.title, bounds, end }]
+        : [];
+    })
+    .sort((a, b) => b.end - a.end)
+    .slice(0, 5);
 }

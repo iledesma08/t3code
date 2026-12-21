@@ -23808,5 +23808,8 @@
   "8b20245acb50edfd": "Próximo mês",
   "053bc9c11b69207e": "Atualize este ambiente para consultar períodos personalizados de mais de 24 horas.",
   "ffb910c63274fbd4": ["Hoje, ", ["date"]],
-  "747726b231f0889c": [["label"], ", selecionado"]
+  "747726b231f0889c": [["label"], ", selecionado"],
+  "22f257d19888e1d5": "Agora",
+  "cf2dfeffc59ebb7c": "Definir",
+  "08412ff14130cd96": "Sessões recentes"
 }

@@ -23632,5 +23632,8 @@
   "8b20245acb50edfd": "Nästa månad",
   "053bc9c11b69207e": "Uppdatera den här miljön för att visa användning för anpassade perioder som är längre än 24 timmar.",
   "ffb910c63274fbd4": ["Idag, ", ["date"]],
-  "747726b231f0889c": [["label"], ", vald"]
+  "747726b231f0889c": [["label"], ", vald"],
+  "22f257d19888e1d5": "Nu",
+  "cf2dfeffc59ebb7c": "Ange",
+  "08412ff14130cd96": "Senaste sessioner"
 }

@@ -23491,5 +23491,8 @@
   "8b20245acb50edfd": "Next month",
   "053bc9c11b69207e": "Update this environment to report custom windows longer than 24 hours.",
   "ffb910c63274fbd4": ["Today, ", ["date"]],
-  "747726b231f0889c": [["label"], ", selected"]
+  "747726b231f0889c": [["label"], ", selected"],
+  "22f257d19888e1d5": "Now",
+  "cf2dfeffc59ebb7c": "Set",
+  "08412ff14130cd96": "Recent sessions"
 }

@@ -13,6 +13,7 @@ const UsagePagePreferencesSchema = Schema.Struct({
   metric: Schema.Literals(["cost", "tokens", "limits"]),
   windowDays: Schema.Literals([1, 7, 30, 90]),
   customWindow: Schema.optional(CustomUsageBoundsSchema),
+  lastCustomWindow: Schema.optional(CustomUsageBoundsSchema),
   hiddenProviders: Schema.optional(Schema.Array(UsageProviderKind)),
 });
 export type UsagePagePreferences = typeof UsagePagePreferencesSchema.Type;
@@ -23,14 +24,19 @@ export function readUsagePagePreferences(now = Date.now()): UsagePagePreferences
   try {
     const stored = getLocalStorageItem(STORAGE_KEY, UsagePagePreferencesSchema);
     if (stored === null) return DEFAULT_PREFERENCES;
-    if (
-      stored.customWindow !== undefined &&
-      customUsageBoundsError(stored.customWindow, now) !== null
-    ) {
-      const { customWindow: _invalid, ...fallback } = stored;
-      return fallback;
-    }
-    return stored;
+    const candidate = stored.lastCustomWindow ?? stored.customWindow;
+    const lastCustomWindow =
+      candidate && customUsageBoundsError(candidate, now) === null ? candidate : undefined;
+    const customWindow =
+      stored.customWindow && customUsageBoundsError(stored.customWindow, now) === null
+        ? stored.customWindow
+        : undefined;
+    const { lastCustomWindow: _last, customWindow: _custom, ...rest } = stored;
+    return {
+      ...rest,
+      ...(customWindow ? { customWindow } : {}),
+      ...(lastCustomWindow ? { lastCustomWindow } : {}),
+    };
   } catch (error) {
     console.error("Could not read Usage page preferences.", error);
     return DEFAULT_PREFERENCES;
@@ -44,6 +50,9 @@ export function saveUsagePagePreferences(preferences: UsagePagePreferences): voi
         ? {
             metric: preferences.metric,
             windowDays: preferences.windowDays,
+            ...(preferences.lastCustomWindow !== undefined
+              ? { lastCustomWindow: preferences.lastCustomWindow }
+              : {}),
             ...(preferences.hiddenProviders !== undefined
               ? { hiddenProviders: preferences.hiddenProviders }
               : {}),

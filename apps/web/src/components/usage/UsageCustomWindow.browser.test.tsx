@@ -6,7 +6,11 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { render } from "../../../test/render";
+import * as entities from "../../state/entities";
 import { UsageCustomWindow } from "./UsageCustomWindow";
+
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- supply thread shells to exercise selection in the popover.
+vi.mock("../../state/entities", { spy: true });
 
 function Example() {
   const [bounds, setBounds] = useState<{ sinceTime: string; untilTime: string }>();
@@ -100,4 +104,72 @@ it("drops unreadable text with the end it belonged to, and saves a corrected tim
     await page.viewport(innerWidth, innerHeight);
     vi.useRealTimers();
   }
+});
+
+it("restores the last window after a preset", async () => {
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, timestampFormat: "24-hour" });
+  const recent = {
+    sinceTime: new Date(2026, 10, 10, 9).toISOString(),
+    untilTime: new Date(2026, 10, 11, 10).toISOString(),
+  };
+  const save = vi.fn();
+  await using screen = await render(
+    <UsageCustomWindow bounds={undefined} lastBounds={recent} onSave={save} />,
+  );
+  await screen.getByRole("button", { name: "Custom" }).click();
+  await expect.element(screen.getByLabelText("Start time")).toHaveValue("09:00");
+  await screen.getByRole("button", { name: "Save", exact: true }).click();
+  expect(save).toHaveBeenCalledWith(recent);
+});
+
+it("accepts Now for today's end time", async () => {
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, timestampFormat: "24-hour" });
+  vi.setSystemTime(new Date(2026, 10, 15, 12, 30));
+  try {
+    await using screen = await render(<Example />);
+    await screen.getByRole("button", { name: "Custom" }).click();
+    await screen.getByRole("button", { name: /November 14, 2026/ }).click();
+    await screen.getByRole("button", { name: /November 15, 2026/ }).click();
+    await screen.getByRole("button", { name: "Choose time" }).last().click();
+    await screen.getByRole("button", { name: "Now", exact: true }).click();
+    await expect.element(screen.getByLabelText("End time")).toHaveValue("12:30");
+    await screen.getByRole("button", { name: "Set", exact: true }).click();
+    await screen.getByRole("button", { name: "Save", exact: true }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "Custom" }))
+      .toHaveAttribute("aria-pressed", "true");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("applies a recent session window and closes", async () => {
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, timestampFormat: "24-hour" });
+  const createdAt = new Date(2026, 10, 10, 9, 15, 40).toISOString();
+  const completedAt = new Date(2026, 10, 10, 10, 20, 20).toISOString();
+  using _shells = vi.spyOn(entities, "useQuietThreadShells").mockReturnValue([
+    {
+      id: "session",
+      title: "My session",
+      environmentId: "env",
+      projectId: "project",
+      archivedAt: null,
+      lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: "session" },
+      delegatedFrom: null,
+      createdAt,
+      latestRun: { completedAt },
+    },
+  ] as unknown as ReturnType<typeof entities.useQuietThreadShells>);
+  using _delegated = vi.spyOn(entities, "useDelegatedUnderParent").mockReturnValue(new Set());
+  const save = vi.fn();
+  await using screen = await render(<UsageCustomWindow bounds={undefined} onSave={save} />);
+  await screen.getByRole("button", { name: "Custom" }).click();
+  await screen.getByRole("button", { name: /My session/ }).click();
+  expect(save).toHaveBeenCalledWith({
+    sinceTime: new Date(2026, 10, 10, 9, 15).toISOString(),
+    untilTime: new Date(2026, 10, 10, 10, 21).toISOString(),
+  });
+  await expect
+    .element(screen.getByRole("button", { name: "Save", exact: true }))
+    .not.toBeInTheDocument();
 });

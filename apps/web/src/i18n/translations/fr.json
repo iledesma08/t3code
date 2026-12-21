@@ -23907,5 +23907,8 @@
   "8b20245acb50edfd": "Mois suivant",
   "053bc9c11b69207e": "Mettez cet environnement à jour pour consulter des périodes personnalisées de plus de 24 heures.",
   "ffb910c63274fbd4": ["Aujourd’hui, ", ["date"]],
-  "747726b231f0889c": [["label"], ", sélectionné"]
+  "747726b231f0889c": [["label"], ", sélectionné"],
+  "22f257d19888e1d5": "Maintenant",
+  "cf2dfeffc59ebb7c": "Définir",
+  "08412ff14130cd96": "Sessions récentes"
 }

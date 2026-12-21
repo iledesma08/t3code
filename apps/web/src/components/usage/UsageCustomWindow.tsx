@@ -1,9 +1,12 @@
-import { MAX_CUSTOM_USAGE_WINDOW_MS } from "@t3tools/contracts";
+import { MAX_CUSTOM_USAGE_WINDOW_MS, type EnvironmentId } from "@t3tools/contracts";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { PencilIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { useClientSettings } from "../../hooks/useSettings";
+import { resolveHour12 } from "../../timestampFormat";
+import { useDelegatedUnderParent, useQuietThreadShells } from "../../state/entities";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -13,9 +16,11 @@ import { TimePicker } from "../ui/time-picker";
 import {
   cachedFormatter,
   customUsageBoundsError,
+  formatUsageWindowBounds,
   localDay,
   localUsageInstant,
   localUsageTime,
+  recentUsageSessions,
   type CustomUsageBounds,
 } from "./usageCustomWindow.logic";
 
@@ -40,9 +45,13 @@ function draftEndpoint(instant: string | undefined) {
 
 export function UsageCustomWindow({
   bounds,
+  lastBounds,
+  selectedEnvironmentIds = null,
   onSave,
 }: {
   readonly bounds: CustomUsageBounds | undefined;
+  readonly lastBounds?: CustomUsageBounds | undefined;
+  readonly selectedEnvironmentIds?: ReadonlySet<EnvironmentId> | null;
   readonly onSave: (bounds: CustomUsageBounds) => void;
 }) {
   const gt = useGT();
@@ -83,8 +92,9 @@ export function UsageCustomWindow({
   function changeOpen(nextOpen: boolean) {
     if (nextOpen) {
       const today = new Date();
-      const start = draftEndpoint(bounds?.sinceTime);
-      const end = draftEndpoint(bounds?.untilTime);
+      const initial = bounds ?? lastBounds;
+      const start = draftEndpoint(initial?.sinceTime);
+      const end = draftEndpoint(initial?.untilTime);
       setDraft({ start, end });
       setEditing("start");
       setMonth("day" in start ? start.day : today);
@@ -131,6 +141,16 @@ export function UsageCustomWindow({
             <XIcon aria-hidden />
           </PopoverClose>
         </div>
+        {open && (
+          <RecentSessions
+            bounds={bounds}
+            selectedEnvironmentIds={selectedEnvironmentIds}
+            onSelect={(entry) => {
+              onSave(entry);
+              setOpen(false);
+            }}
+          />
+        )}
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(["start", "end"] as const).map((endpoint) => {
             const { day, time } = draft[endpoint];
@@ -159,6 +179,7 @@ export function UsageCustomWindow({
                 <TimePicker
                   ref={endpoint === "start" ? startTimeRef : endTimeRef}
                   size="compact"
+                  onNow={endpoint === "end" ? () => setNow(new Date()) : undefined}
                   aria-label={endpoint === "start" ? gt`Start time` : gt`End time`}
                   aria-invalid={instant === null || (instant !== undefined && instant > now)}
                   value={time}
@@ -241,5 +262,70 @@ export function UsageCustomWindow({
         </div>
       </PopoverPopup>
     </Popover>
+  );
+}
+
+function RecentSessions({
+  bounds,
+  selectedEnvironmentIds,
+  onSelect,
+}: {
+  readonly bounds: CustomUsageBounds | undefined;
+  readonly selectedEnvironmentIds: ReadonlySet<EnvironmentId> | null;
+  readonly onSelect: (bounds: CustomUsageBounds) => void;
+}) {
+  const gt = useGT();
+  const locale = useFormattingLocale();
+  const hour12 = useClientSettings((settings) => resolveHour12(settings.timestampFormat));
+  const threads = useQuietThreadShells();
+  const delegated = useDelegatedUnderParent();
+  const [sessions] = useState(() =>
+    recentUsageSessions(threads, selectedEnvironmentIds, delegated, Date.now()),
+  );
+  if (sessions.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <div className="text-xs text-muted-foreground">{gt`Recent sessions`}</div>
+      {sessions.map((session) => {
+        const { bounds: entry } = session;
+        const formatted = formatUsageWindowBounds(
+          entry.sinceTime,
+          entry.untilTime,
+          undefined,
+          hour12,
+          locale,
+        );
+        const sameDay = localDay(new Date(entry.sinceTime)) === localDay(new Date(entry.untilTime));
+        const end = sameDay
+          ? cachedFormatter(
+              locale === "en" ? "en-US" : locale,
+              hour12
+                ? { hour: "numeric", minute: "2-digit", hour12: true }
+                : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
+            ).format(new Date(entry.untilTime))
+          : formatted.end;
+        const range = `${formatted.start} – ${end}`;
+        const active =
+          bounds?.sinceTime === entry.sinceTime && bounds.untilTime === entry.untilTime;
+        return (
+          <Button
+            key={session.id}
+            variant="ghost"
+            size="micro"
+            aria-label={`${session.title}: ${range}`}
+            title={`${session.title}: ${range}`}
+            aria-pressed={active}
+            data-pressed={active ? "" : undefined}
+            className="w-full min-w-0 justify-between"
+            onClick={() => onSelect(entry)}
+          >
+            <span dir="auto" className="min-w-0 truncate">
+              {session.title}
+            </span>
+            <span className="shrink-0 text-muted-foreground">{range}</span>
+          </Button>
+        );
+      })}
+    </div>
   );
 }
