@@ -5,7 +5,7 @@ import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
-import { readGnomeHourCycle } from "./DesktopClockFormat.ts";
+import { readDesktopHourCycle } from "./DesktopClockFormat.ts";
 
 const spawnerPrinting = (stdout: string) =>
   ChildProcessSpawner.make(() =>
@@ -28,12 +28,12 @@ const spawnerPrinting = (stdout: string) =>
   );
 
 const read = (stdout: string, desktop = "ubuntu:GNOME") =>
-  readGnomeHourCycle.pipe(
+  readDesktopHourCycle.pipe(
     Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawnerPrinting(stdout)),
     Effect.provideService(HostProcess.Environment, { XDG_CURRENT_DESKTOP: desktop }),
   );
 
-describe("readGnomeHourCycle", () => {
+describe("readDesktopHourCycle", () => {
   it.effect("maps GNOME's clock-format to an hour cycle", () =>
     Effect.gen(function* () {
       assert.strictEqual(yield* read("'24h'\n"), "h23");
@@ -41,6 +41,14 @@ describe("readGnomeHourCycle", () => {
       assert.strictEqual(yield* read("'12h'\n", "ubuntu:gnome"), "h12");
       // A missing schema prints nothing on stdout.
       assert.isUndefined(yield* read(""));
+    }),
+  );
+
+  it.effect("maps Cinnamon's clock-use-24h to an hour cycle", () =>
+    Effect.gen(function* () {
+      assert.strictEqual(yield* read("true\n", "X-Cinnamon"), "h23");
+      assert.strictEqual(yield* read("false\n", "X-Cinnamon"), "h12");
+      assert.isUndefined(yield* read("", "X-Cinnamon"));
     }),
   );
 

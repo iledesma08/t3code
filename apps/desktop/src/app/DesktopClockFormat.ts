@@ -12,20 +12,38 @@ export class DesktopClockFormat extends Context.Service<
   }
 >()("@t3tools/desktop/app/DesktopClockFormat") {}
 
-// GNOME keeps the 12h/24h choice apart from LC_TIME. Its schema default ('24h') is what GNOME's
-// own clock shows, so it is only read inside a GNOME session.
-const clockFormatQuery = ChildProcess.make(
-  "gsettings",
-  ["get", "org.gnome.desktop.interface", "clock-format"],
-  { stdin: "ignore", stderr: "ignore", forceKillAfter: "1 second" },
-);
+// GNOME and Cinnamon keep the 12h/24h choice apart from LC_TIME. A schema's default is what its
+// own desktop's clock shows, so each is only read inside a session of that desktop.
+const CLOCK_FORMATS = [
+  {
+    desktops: ["GNOME"],
+    key: ["org.gnome.desktop.interface", "clock-format"],
+    hourCycles: { "'24h'": "h23", "'12h'": "h12" },
+  },
+  {
+    desktops: ["X-CINNAMON", "CINNAMON"],
+    key: ["org.cinnamon.desktop.interface", "clock-use-24h"],
+    hourCycles: { true: "h23", false: "h12" },
+  },
+] as const;
 
-export const readGnomeHourCycle = Effect.gen(function* () {
+export const readDesktopHourCycle = Effect.gen(function* () {
   const env = yield* HostProcess.Environment;
-  if (!env.XDG_CURRENT_DESKTOP?.toUpperCase().split(":").includes("GNOME")) return undefined;
+  const session = env.XDG_CURRENT_DESKTOP?.toUpperCase().split(":") ?? [];
+  const format = CLOCK_FORMATS.find(({ desktops }) =>
+    desktops.some((desktop) => session.includes(desktop)),
+  );
+  if (!format) return undefined;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const output = (yield* spawner.string(clockFormatQuery)).trim();
-  return output === "'24h'" ? "h23" : output === "'12h'" ? "h12" : undefined;
+  const output = yield* spawner.string(
+    ChildProcess.make("gsettings", ["get", ...format.key], {
+      stdin: "ignore",
+      stderr: "ignore",
+      forceKillAfter: "1 second",
+    }),
+  );
+  const hourCycles: Partial<Record<string, "h12" | "h23">> = format.hourCycles;
+  return hourCycles[output.trim()];
 }).pipe(
   Effect.timeout("2 seconds"),
   Effect.orElseSucceed(() => undefined),
@@ -34,7 +52,7 @@ export const readGnomeHourCycle = Effect.gen(function* () {
 const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
   // Resolved before any window exists because the renderer reads the locale synchronously.
-  const hourCycle = platform === "linux" ? yield* readGnomeHourCycle : undefined;
+  const hourCycle = platform === "linux" ? yield* readDesktopHourCycle : undefined;
   return DesktopClockFormat.of({ hourCycle });
 });
 
