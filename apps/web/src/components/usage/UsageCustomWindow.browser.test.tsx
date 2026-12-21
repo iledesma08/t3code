@@ -91,7 +91,7 @@ it("drops unreadable text with the end it belonged to, and saves a corrected tim
     await end.fill("18:00");
     await save.click({ force: true });
     await expect
-      .element(screen.getByText("Dates and times must be at or before now."))
+      .element(screen.getByRole("status").filter({ hasText: "Dates and times must be" }))
       .toBeVisible();
     await end.fill("08:00");
     await save.click({ force: true });

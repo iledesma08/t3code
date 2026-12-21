@@ -60,6 +60,10 @@ export function CustomSnoozeDialog() {
   const unparsedAmounts = useRef(new Set<string>());
   const input: CustomSnoozeInput =
     mode === "date" ? { mode, date: localSnoozeDate(date), time } : { mode, amount, unit };
+  const invalidMessage =
+    mode === "date"
+      ? gt`Choose a valid date and time in the future.`
+      : gt`Enter a positive duration.`;
   return (
     <Dialog
       open
@@ -77,11 +81,7 @@ export function CustomSnoozeDialog() {
             if (unparsed) setAmount("");
             const snoozedUntil = unparsed ? null : resolveCustomSnooze(input, new Date());
             if (!snoozedUntil) {
-              setError(
-                mode === "date"
-                  ? gt`Choose a valid date and time in the future.`
-                  : gt`Enter a positive duration.`,
-              );
+              setError(invalidMessage);
               return;
             }
             finishCustomSnooze({ snoozedUntil });
@@ -140,9 +140,10 @@ export function CustomSnoozeDialog() {
                         id={`${id}-time`}
                         required
                         value={time}
-                        // A typed time commits as Snooze is pressed. Clearing the error then would shrink the
-                        // dialog and move the button away from the click.
-                        onChange={setTime}
+                        onChange={(next) => {
+                          setTime(next);
+                          setError(null);
+                        }}
                       />
                     </div>
                   </div>
@@ -207,11 +208,18 @@ export function CustomSnoozeDialog() {
                 )}
               </div>
             </div>
-            {error && (
-              <p role="alert" className="text-destructive">
-                {error}
+            {/* The error holds its space: pressing Snooze commits a typed time and clears the error,
+                and a dialog that shrank then would move Snooze away from the click. */}
+            <div className="grid">
+              <p aria-hidden className="invisible col-start-1 row-start-1">
+                {invalidMessage}
               </p>
-            )}
+              {error && (
+                <p role="alert" className="col-start-1 row-start-1 text-destructive">
+                  {error}
+                </p>
+              )}
+            </div>
           </DialogPanel>
           <DialogFooter>
             <Button

@@ -121,7 +121,9 @@ it("does not snooze with text that is not a time, until another time is chosen",
   const time = page.getByRole("textbox", { name: "Time" });
   await userEvent.fill(time, "soon");
   await page.getByRole("button", { name: "Snooze", exact: true }).click();
-  await expect.element(page.getByText("Choose a valid date and time in the future.")).toBeVisible();
+  await expect
+    .element(page.getByRole("alert"))
+    .toHaveTextContent("Choose a valid date and time in the future.");
   await expect.element(time).toHaveValue("soon");
   await expect.element(time).toHaveAttribute("aria-invalid", "true");
   await userEvent.fill(time, "also not");
@@ -133,6 +135,10 @@ it("does not snooze with text that is not a time, until another time is chosen",
   await dial("Hour").click({ position: { x: width * 0.92, y: width * 0.5 } });
   await userEvent.keyboard("{Escape}");
   await expect.element(time).toHaveValue("03:00");
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  await userEvent.fill(time, "soon");
+  await page.getByRole("button", { name: "Snooze", exact: true }).click();
+  await expect.element(page.getByRole("alert")).toBeVisible();
   await userEvent.fill(time, "23:59");
   await page.getByRole("button", { name: "Snooze", exact: true }).click();
   await vi.waitFor(() => expect(choice).toHaveBeenCalledOnce());

@@ -66,12 +66,14 @@ export function UsageCustomWindow({
     start === null || end === null
       ? "invalidTime"
       : nextBounds && customUsageBoundsError(nextBounds, now.getTime());
+  const errorMessages = {
+    invalidTime: m(ERROR_MESSAGES.invalidTime),
+    future: m(ERROR_MESSAGES.future),
+    order: m(ERROR_MESSAGES.order),
+    duration: m(ERROR_MESSAGES.duration(MAX_CUSTOM_USAGE_WINDOW_MS / (24 * 60 * 60 * 1_000))),
+  };
   const status = error
-    ? m(
-        error === "duration"
-          ? ERROR_MESSAGES.duration(MAX_CUSTOM_USAGE_WINDOW_MS / (24 * 60 * 60 * 1_000))
-          : ERROR_MESSAGES[error],
-      )
+    ? errorMessages[error]
     : nextBounds
       ? gt`Local time`
       : editing === "start"
@@ -199,14 +201,23 @@ export function UsageCustomWindow({
           }}
         />
         <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
-          <span
-            role="status"
-            className={cn(
-              "me-auto text-xs",
-              error ? "text-destructive-foreground" : "text-muted-foreground",
-            )}
-          >
-            {status}
+          {/* Every error holds its space: pressing Save commits a typed time, and a status that
+              rewrapped then would move Save away from the click. */}
+          <span className="me-auto grid min-w-0 items-center text-xs">
+            {Object.values(errorMessages).map((message) => (
+              <span key={message} aria-hidden className="invisible col-start-1 row-start-1">
+                {message}
+              </span>
+            ))}
+            <span
+              role="status"
+              className={cn(
+                "col-start-1 row-start-1",
+                error ? "text-destructive-foreground" : "text-muted-foreground",
+              )}
+            >
+              {status}
+            </span>
           </span>
           <PopoverClose render={<Button variant="ghost" size="sm" />}>
             <T>Cancel</T>
@@ -216,8 +227,6 @@ export function UsageCustomWindow({
             // Not `disabled`: a typed time commits when focus leaves its field, and a disabled
             // button would swallow the click that does so.
             aria-disabled={!nextBounds || Boolean(error) || undefined}
-            // That commit can rewrap the status and move this button before the pointer is released.
-            onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
             onClick={() => {
               if (!nextBounds || error) return;
               const saveNow = new Date();
