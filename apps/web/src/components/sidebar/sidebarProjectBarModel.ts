@@ -134,7 +134,15 @@ function tileNames(groups: readonly SidebarProjectSnapshot[]) {
       : `${displayName} · ${workspaceRoot}`;
   });
   const repeatedLabels = duplicates(labels);
-  return labels.map((label, i) => (repeatedLabels.has(label) ? `${label} (${i + 1})` : label));
+  const reserved = new Set(labels);
+  const nextSuffix = new Map<string, number>();
+  return labels.map((label) => {
+    if (!repeatedLabels.has(label)) return label;
+    let suffix = nextSuffix.get(label) ?? 1;
+    while (reserved.has(`${label} (${suffix})`)) suffix++;
+    nextSuffix.set(label, suffix + 1);
+    return `${label} (${suffix})`;
+  });
 }
 
 export function buildSidebarProjectBarProps(input: {

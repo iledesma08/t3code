@@ -152,9 +152,10 @@ describe("buildSidebarProjectBarProps", () => {
     const names = (scopeGroups: SidebarProjectSnapshot[]) =>
       buildSidebarProjectBarProps(makeInput({ scopeGroups })).tiles.map((tile) => tile.name);
     expect(names(groups)).toEqual(["api · /projects/one", "api · /projects/two"]);
-    expect(new Set(names(groups.map((group) => ({ ...group, workspaceRoot: "/same" })))).size).toBe(
-      2,
-    );
+    const shared = groups.map((group) => ({ ...group, workspaceRoot: "/same" }));
+    const labels = names([...shared, group("three", "api · /same (1)")]);
+    expect(new Set(labels).size).toBe(3);
+    expect(labels[2]).toBe("api · /same (1)");
   });
 
   it("counts a snoozed thread as Snoozed", () => {
