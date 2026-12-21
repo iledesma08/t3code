@@ -6,7 +6,7 @@ Use a separate thread for each task. Choose **New worktree** when a task needs i
 
 On web and desktop, open **Projects** beside Search. If you have multiple environments, expand **All environments** and uncheck the ones you want to hide. This also hides their drafts and search results. Check **All environments** to show everything again.
 
-With two or more projects, web and desktop also show a project bar under Search. Click a project to list only its threads, click it again to list all of them, and `Shift`-click to add another project. The dot on a project shows the most urgent state among its threads; hover to see every state.
+With two or more projects, web and desktop also show a project bar under Search. Click a project to list only its threads, click it again to list all of them, and `Shift`-click to add another project. Dots on a project show its snoozed, usage-limited, waiting, working, and completed threads. A yellow glow means a thread needs you, and a red glow means one failed; red wins when a project has both. Hover to see every state and its count.
 
 The app remembers your choices on this device. New environments appear by default. If you hide the last environment that contains your selected project, the filter switches to **All projects**. If you uncheck every environment, the app remembers the project and restores it when you select an environment that contains it.
 

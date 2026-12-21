@@ -103,48 +103,36 @@ async function renderBar(
       </div>
     </SidebarProvider>,
   );
-  const dot = (name: RegExp) =>
-    screen.getByRole("button", { name }).element().querySelector<HTMLElement>("[data-status]");
-  return { screen, dot, [Symbol.asyncDispose]: () => screen[Symbol.asyncDispose]() };
+  return { screen, [Symbol.asyncDispose]: () => screen[Symbol.asyncDispose]() };
 }
 
 describe("SidebarProjectBar", () => {
-  it("shows a dot for every thread state, and none for idle or parked threads", async () => {
-    const names = Object.keys(STATES);
-    await using bar = await renderBar(
-      [...names, "idle", "settled"].map((name) => group(name)),
-      [
-        ...names.map((name) => thread(name, 0, STATES[name]!)),
-        thread("idle", 0, { runtime: null }),
-        thread("settled", 0, { ...STATES.failed, settledOverride: "settled" }),
-      ],
-    );
-    const colors = Object.fromEntries(
-      names.map((name) => {
-        const dot = bar.dot(new RegExp(`^${name}, `));
-        expect(dot, name).not.toBeNull();
-        return [name, getComputedStyle(dot!).backgroundColor];
-      }),
-    );
-    expect(colors.action).toBe(colors.input);
-    expect(colors.limited).toBe(colors.approval);
-    // input, approval, request, failed, working, waiting, done
-    expect(new Set(Object.values(colors)).size).toBe(7);
-    expect(bar.dot(/^idle$/)).toBeNull();
-    expect(bar.dot(/^settled$/)).toBeNull();
-  });
-
-  it("shows the most urgent state, and counts threads without a tile under All projects", async () => {
+  it("shows compact ordered indicators and prioritizes failure over attention", async () => {
     await using bar = await renderBar(
       [group("a"), group("b")],
       [
-        thread("a", 0, STATES.done!),
-        thread("a", 1, STATES.working!),
-        thread("archived-project", 0, STATES.input!),
+        ...["waiting", "working", "done", "limited", "input"].map((name, index) =>
+          thread("a", index, STATES[name]!),
+        ),
+        thread("a", 6, {
+          snoozedAt: "2026-01-01T00:00:00.000Z",
+          snoozedUntil: "2099-01-01T00:00:00.000Z",
+        }),
+        thread("b", 0, STATES.failed!),
+        thread("b", 1, STATES.input!),
+        thread("b", 2, { ...STATES.failed, settledOverride: "settled" }),
       ],
     );
-    expect(bar.dot(/^a, Working 1, Done 1$/)?.dataset.status).toBe("working");
-    expect(bar.dot(/^All projects, Input 1, Working 1, Done 1$/)?.dataset.status).toBe("input");
+    const a = bar.screen.getByRole("button", { name: /^a, / }).element();
+    expect(a.getAttribute("aria-label")).toContain("Snoozed 1");
+    expect(a.getAttribute("data-highlight")).toBe("attention");
+    expect(
+      [...a.querySelectorAll("[data-dot]")].map((dot) => dot.getAttribute("data-dot")),
+    ).toEqual(["snoozed", "limited", "waiting", "working", "done"]);
+    const b = bar.screen.getByRole("button", { name: /^b, / }).element();
+    expect(b.getAttribute("data-highlight")).toBe("failed");
+    const all = bar.screen.getByRole("button", { name: /^All projects, / }).element();
+    expect(all.getAttribute("data-highlight")).toBe("failed");
   });
 
   it("tells projects with the same name apart", async () => {

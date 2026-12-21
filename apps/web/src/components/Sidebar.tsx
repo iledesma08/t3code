@@ -918,6 +918,15 @@ function isOptimisticDropReleased(input: {
 }
 
 // Build maps in a hook so the compiler can prove they are frozen and cache them.
+// A hook of its own so the compiler caches the list: the project bar rescans it when it changes.
+function useShownEnvironmentThreads(quiet: boolean) {
+  const excludedIds = useUiStateStore((store) => store.sidebarExcludedEnvironmentIds);
+  const allThreads = useQuietThreadShells(quiet);
+  return excludedIds.length === 0
+    ? allThreads
+    : allThreads.filter((thread) => !excludedIds.includes(thread.environmentId));
+}
+
 function useSidebarLookups(excludedEnvironmentIds: ReadonlySet<EnvironmentId>) {
   const projects = useProjects();
   const environments = useEnvironmentIdentities();
@@ -1234,11 +1243,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   const showRecentSearches = searchFocused && !isSearchingThreads && recentSearches.length > 0;
   const showThreadList = !isSearchingThreads && !showRecentSearches;
-  const allThreads = useQuietThreadShells(isSearchingThreads);
-  const threads =
-    excludedEnvironmentIds.size === 0
-      ? allThreads
-      : allThreads.filter((thread) => !excludedEnvironmentIds.has(thread.environmentId));
+  const threads = useShownEnvironmentThreads(isSearchingThreads);
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0

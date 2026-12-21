@@ -17,6 +17,7 @@ import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 import { resolveSidebarThreadStatus } from "./SidebarThreadRow";
 
 type ThreadStatus = NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
+type StatusKind = ThreadStatus["icon"] | "limited" | "snoozed";
 
 // Lower is more urgent. Connection states are left out: they describe the machine, not the work.
 const STATUS_RANK: Partial<Record<ThreadStatus["icon"], number>> = {
@@ -33,31 +34,44 @@ const STATUS_RANK: Partial<Record<ThreadStatus["icon"], number>> = {
 
 interface ThreadStatusEntry {
   readonly projectRefKey: string;
-  readonly status: ThreadStatus;
+  readonly kind: StatusKind;
+  readonly status: Pick<ThreadStatus, "label" | "className">;
   readonly rank: number;
 }
 
 interface StatusCount {
-  readonly status: ThreadStatus;
+  readonly kind: StatusKind;
+  readonly status: ThreadStatusEntry["status"];
   readonly rank: number;
   readonly count: number;
 }
 
-/** The row status of each thread listed outside Snoozed and Settled. `clock` re-reads the time. */
+/** The row status of each thread that is not settled. `clock` re-reads the time. */
 function resolveStatusEntries(input: {
   readonly threads: readonly EnvironmentThreadShell[];
   readonly delegatedUnderParent: ReadonlySet<string>;
   readonly localLastVisitedAtById: Readonly<Record<string, string>>;
   readonly clock: number;
   readonly gt: ReturnType<typeof useGT>;
+  readonly snoozedLabel: string;
 }) {
   const now = new Date().toISOString();
   const entries: ThreadStatusEntry[] = [];
   for (const thread of filterVisibleThreadListThreads(input.threads, {
     delegatedUnderParent: input.delegatedUnderParent,
   })) {
-    if (thread.settledOverride === "settled" || effectiveSnoozed(thread, { now })) continue;
-    const { topStatus } = resolveSidebarThreadStatus(
+    if (thread.settledOverride === "settled") continue;
+    const projectRefKey = `${thread.environmentId}:${thread.projectId}`;
+    if (effectiveSnoozed(thread, { now })) {
+      entries.push({
+        projectRefKey,
+        status: { label: input.snoozedLabel, className: "text-foreground" },
+        rank: 8,
+        kind: "snoozed",
+      });
+      continue;
+    }
+    const { topStatus, status: resolvedStatus } = resolveSidebarThreadStatus(
       thread,
       resolveThreadLastVisitedAt(
         thread.lastVisitedAt,
@@ -70,8 +84,12 @@ function resolveStatusEntries(input: {
     );
     const rank = topStatus ? STATUS_RANK[topStatus.icon] : undefined;
     if (!topStatus || rank === undefined) continue;
-    const projectRefKey = `${thread.environmentId}:${thread.projectId}`;
-    entries.push({ projectRefKey, status: topStatus, rank });
+    entries.push({
+      projectRefKey,
+      status: topStatus,
+      rank,
+      kind: resolvedStatus === "limited" ? "limited" : topStatus.icon,
+    });
   }
   return entries;
 }
@@ -84,15 +102,22 @@ function useThreadStatusEntries(
   const gt = useGT();
   const clock = useSnoozeWakeClock(threads);
   const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
-  return resolveStatusEntries({ threads, delegatedUnderParent, localLastVisitedAtById, clock, gt });
+  return resolveStatusEntries({
+    threads,
+    delegatedUnderParent,
+    localLastVisitedAtById,
+    clock,
+    gt,
+    snoozedLabel: gt({ context: "thread status" })`Snoozed`,
+  });
 }
 
 /** Each status among the entries with how many threads have it, most urgent first. */
 function countStatuses(entries: readonly ThreadStatusEntry[]): StatusCount[] {
   const byLabel = new Map<string, StatusCount>();
-  for (const { status, rank } of entries) {
+  for (const { status, rank, kind } of entries) {
     const count = (byLabel.get(status.label)?.count ?? 0) + 1;
-    byLabel.set(status.label, { status, rank, count });
+    byLabel.set(status.label, { status, rank, count, kind });
   }
   return [...byLabel.values()].sort((a, b) => a.rank - b.rank);
 }
@@ -165,12 +190,12 @@ function ProjectBar(props: SidebarProjectBarProps) {
         selected={projectScopeKeys.length === 0}
         onClick={() => props.onSetProjectScopeKeys([])}
       >
-        <LayersIcon className="size-5" />
+        <LayersIcon className="size-4.5" />
       </ProjectTile>
       <div
         ref={scrollWithWheel}
         data-testid="sidebar-project-bar-strip"
-        className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto py-px overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto py-1 overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {scopeGroups.map((group) => {
           const key = group.projectKey;
@@ -184,6 +209,7 @@ function ProjectBar(props: SidebarProjectBarProps) {
               name={tileName(group, scopeGroups)}
               statuses={countStatuses(entries.filter((entry) => refKeys.has(entry.projectRefKey)))}
               selected={selected}
+              showName={selected}
               onClick={(event) => {
                 if (event.shiftKey) props.onToggleProjectScopeKey(key);
                 else
@@ -199,7 +225,7 @@ function ProjectBar(props: SidebarProjectBarProps) {
               <ProjectFavicon
                 project={group}
                 fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
-                className="size-7"
+                className="size-6"
                 defer
               />
             </ProjectTile>
@@ -217,12 +243,22 @@ function ProjectTile(props: {
   readonly name: string;
   readonly statuses: readonly StatusCount[];
   readonly selected: boolean;
+  readonly showName?: boolean;
   readonly onClick: (event: MouseEvent) => void;
   readonly onContextMenu?: (event: MouseEvent) => void;
   readonly children: ReactNode;
 }) {
   const { name, statuses, selected } = props;
-  const urgent = statuses[0]?.status;
+  const kinds = new Set(statuses.map((entry) => entry.kind));
+  const highlight = kinds.has("failed")
+    ? "failed"
+    : (["input", "action", "approval", "request"] as const).some((kind) => kinds.has(kind))
+      ? "attention"
+      : undefined;
+  const top = (["snoozed", "limited"] as const).filter((kind) => kinds.has(kind));
+  const bottom = (["waiting", "working", "done"] as const).filter(
+    (kind) => kinds.has(kind) || (kind === "working" && kinds.has("woke")),
+  );
   return (
     <SharedTooltipTrigger
       side="bottom"
@@ -230,6 +266,7 @@ function ProjectTile(props: {
         <button
           ref={selected ? revealTile : undefined}
           type="button"
+          data-highlight={highlight}
           aria-pressed={selected}
           aria-label={[
             name,
@@ -238,8 +275,9 @@ function ProjectTile(props: {
           onClick={props.onClick}
           onContextMenu={props.onContextMenu}
           className={cn(
-            "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-sidebar-muted-foreground outline-hidden hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "relative flex h-9 min-w-9 max-w-40 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent text-sidebar-muted-foreground outline-hidden hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             selected && "border-border bg-sidebar-row-hover text-sidebar-foreground",
+            props.showName && "px-1.5",
           )}
         />
       }
@@ -256,19 +294,70 @@ function ProjectTile(props: {
         </span>
       }
     >
-      {props.children}
+      <span className="relative flex shrink-0">
+        {highlight ? (
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-md opacity-85"
+            style={{
+              boxShadow: `0 0 9px 2px ${highlight === "failed" ? "var(--error)" : "var(--warning)"}`,
+            }}
+          />
+        ) : null}
+        {props.children}
+        {top.map((kind, index) => (
+          <span
+            key={kind}
+            aria-hidden
+            data-dot={kind}
+            className={cn(
+              "absolute flex size-2.5 items-center justify-center rounded-full",
+              kind === "limited" ? "bg-sidebar text-warning" : "text-foreground",
+            )}
+            style={{ top: -3, left: -3 + index * 6, zIndex: top.length - index }}
+          >
+            {kind === "snoozed" ? (
+              <svg viewBox="0 0 24 24" className="size-3 shrink-0 overflow-visible">
+                <path
+                  d="M21 14.5A9.5 9.5 0 1 1 9.5 3a8 8 0 0 0 11.5 11.5z"
+                  fill="currentColor"
+                  stroke="var(--sidebar)"
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                />
+              </svg>
+            ) : (
+              <span className="size-2 rounded-full bg-current" />
+            )}
+          </span>
+        ))}
+        {bottom.map((kind, index) => (
+          <span
+            key={kind}
+            aria-hidden
+            data-dot={kind}
+            className={cn(
+              "absolute flex size-2.5 items-center justify-center rounded-full bg-sidebar",
+              kind === "waiting"
+                ? "text-muted-foreground"
+                : kind === "working"
+                  ? "text-info-foreground"
+                  : "text-success-foreground",
+            )}
+            style={{ bottom: -3, right: -3 + index * 5, zIndex: bottom.length - index }}
+          >
+            <span className="size-2 rounded-full bg-current" />
+          </span>
+        ))}
+      </span>
+      {props.showName ? (
+        <span aria-hidden className="min-w-0 truncate text-xs font-medium">
+          {name}
+        </span>
+      ) : null}
       {selected ? (
         <span aria-hidden className="absolute bottom-0 h-0.5 w-4 rounded-full bg-current" />
-      ) : null}
-      {urgent ? (
-        <span
-          aria-hidden
-          data-status={urgent.icon}
-          className={cn(
-            "absolute right-0 bottom-0 size-2.5 rounded-full bg-current ring-2 ring-sidebar",
-            urgent.className,
-          )}
-        />
       ) : null}
     </SharedTooltipTrigger>
   );
