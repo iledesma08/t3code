@@ -7,7 +7,7 @@ import type {
   SidebarProjectBarStatusKind,
   SidebarProjectBarTile,
 } from "@t3tools/plugin-sdk/web";
-import type { useGT } from "gt-react";
+import type { MessageResolver } from "~/i18n/messages";
 
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import {
@@ -43,7 +43,7 @@ function resolveStatusEntries(input: {
   readonly delegatedUnderParent: ReadonlySet<string>;
   readonly localLastVisitedAtById: Readonly<Record<string, string>>;
   readonly now: string;
-  readonly gt: ReturnType<typeof useGT>;
+  readonly resolve: MessageResolver;
   readonly snoozedLabel: string;
 }): StatusEntry[] {
   const entries: StatusEntry[] = [];
@@ -72,7 +72,7 @@ function resolveStatusEntries(input: {
         ],
       ),
       wokeAt: threadWokeAt(thread, { now: input.now }),
-      gt: input.gt,
+      resolve: input.resolve,
     });
     const rank = topStatus ? STATUS_RANK[topStatus.icon] : undefined;
     if (!topStatus || rank === undefined) continue;
@@ -107,20 +107,34 @@ function countStatuses(entries: readonly StatusEntry[]): SidebarProjectBarStatus
     .map(({ kind, label, count }) => ({ kind, label, count }));
 }
 
-function tileName(project: SidebarProjectSnapshot, projects: readonly SidebarProjectSnapshot[]) {
-  const namesakes = projects.filter((other) => other.displayName === project.displayName);
-  if (namesakes.length < 2) return project.displayName;
-  const machines = (group: SidebarProjectSnapshot) =>
-    [
-      ...new Set(
-        group.memberProjects.flatMap((member) =>
-          member.environmentLabel === null ? [] : [member.environmentLabel],
-        ),
-      ),
-    ].join(", ");
-  const own = machines(project);
-  const unique = own !== "" && namesakes.filter((other) => machines(other) === own).length === 1;
-  return `${project.displayName} · ${unique ? own : project.workspaceRoot}`;
+function tileNames(groups: readonly SidebarProjectSnapshot[]) {
+  const names = groups.map((group) => group.displayName);
+  const machines = groups.map((group) =>
+    [...new Set(group.memberProjects.flatMap((member) => member.environmentLabel ?? []))]
+      .sort()
+      .join(", "),
+  );
+  const duplicates = (values: string[]) => {
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const value of values) {
+      if (seen.has(value)) repeated.add(value);
+      seen.add(value);
+    }
+    return repeated;
+  };
+  const repeatedNames = duplicates(names);
+  const machineNames = names.map((name, i) => `${name} · ${machines[i]}`);
+  const repeatedMachines = duplicates(machineNames);
+  const labels = groups.map(({ displayName, workspaceRoot }, i) => {
+    if (!repeatedNames.has(displayName)) return displayName;
+    const machineName = machineNames[i] ?? displayName;
+    return machines[i] && !repeatedMachines.has(machineName)
+      ? machineName
+      : `${displayName} · ${workspaceRoot}`;
+  });
+  const repeatedLabels = duplicates(labels);
+  return labels.map((label, i) => (repeatedLabels.has(label) ? `${label} (${i + 1})` : label));
 }
 
 export function buildSidebarProjectBarProps(input: {
@@ -130,7 +144,7 @@ export function buildSidebarProjectBarProps(input: {
   readonly projectScopeKeys: readonly string[];
   readonly localLastVisitedAtById: Readonly<Record<string, string>>;
   readonly now: string;
-  readonly gt: ReturnType<typeof useGT>;
+  readonly resolve: MessageResolver;
   readonly snoozedLabel: string;
   readonly labels: SidebarProjectBarProps["labels"];
   readonly onSelectProject: SidebarProjectBarProps["onSelectProject"];
@@ -142,16 +156,24 @@ export function buildSidebarProjectBarProps(input: {
     delegatedUnderParent: input.delegatedUnderParent,
     localLastVisitedAtById: input.localLastVisitedAtById,
     now: input.now,
-    gt: input.gt,
+    resolve: input.resolve,
     snoozedLabel: input.snoozedLabel,
   });
-  const tiles: SidebarProjectBarTile[] = input.scopeGroups.map((group) => {
-    const refKeys = new Set(
-      group.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
+  const byProject = new Map<string, StatusEntry[]>();
+  for (const entry of entries) {
+    const bucket = byProject.get(entry.projectRefKey);
+    if (bucket) bucket.push(entry);
+    else byProject.set(entry.projectRefKey, [entry]);
+  }
+  const names = tileNames(input.scopeGroups);
+  const selectedKeys = new Set(input.projectScopeKeys);
+  const tiles: SidebarProjectBarTile[] = input.scopeGroups.map((group, index) => {
+    const statuses = group.memberProjectRefs.flatMap(
+      (ref) => byProject.get(`${ref.environmentId}:${ref.projectId}`) ?? [],
     );
     return {
       key: group.projectKey,
-      name: tileName(group, input.scopeGroups),
+      name: names[index] ?? group.displayName,
       project: {
         environmentId: group.environmentId,
         workspaceRoot: group.workspaceRoot,
@@ -159,8 +181,8 @@ export function buildSidebarProjectBarProps(input: {
         faviconPath: group.faviconPath ?? null,
         projectIcon: group.projectIcon ?? null,
       },
-      selected: input.projectScopeKeys.includes(group.projectKey),
-      statuses: countStatuses(entries.filter((entry) => refKeys.has(entry.projectRefKey))),
+      selected: selectedKeys.has(group.projectKey),
+      statuses: countStatuses(statuses),
     };
   });
   return {

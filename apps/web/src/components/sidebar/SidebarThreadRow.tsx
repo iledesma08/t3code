@@ -799,7 +799,7 @@ const PluginOriginalSidebarThreadRow = memo(function SidebarThreadRow(
     thread,
     lastVisitedAt,
     wokeAt: props.wokeAt,
-    gt,
+    resolve: messages,
   });
   const shouldRecede = shouldRecedeSidebarThread({
     status,

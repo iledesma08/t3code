@@ -5,7 +5,7 @@ import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { threadPullRequestSearchTerms } from "@t3tools/shared/threadPullRequests";
 import * as React from "react";
-import { msg, useGT } from "gt-react";
+import { msg } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
 import { parseTimestampDate } from "../timestampFormat";
 import {
@@ -1009,9 +1009,9 @@ export function resolveSidebarThreadTopStatus(input: {
   readonly thread: SidebarThreadSummary;
   readonly lastVisitedAt: string | undefined;
   readonly wokeAt: string | null;
-  readonly gt: ReturnType<typeof useGT>;
+  readonly resolve: MessageResolver;
 }) {
-  const { thread, lastVisitedAt, wokeAt, gt } = input;
+  const { thread, lastVisitedAt, wokeAt, resolve } = input;
   const isUnread = hasUnseenCompletion({ ...thread, lastVisitedAt });
   const status = resolveSidebarRowStatus({ ...thread, lastVisitedAt });
   const lastVisitedDate = lastVisitedAt === undefined ? null : parseTimestampDate(lastVisitedAt);
@@ -1025,58 +1025,60 @@ export function resolveSidebarThreadTopStatus(input: {
       ? {
           label:
             status === "preparing"
-              ? gt("Setting up")
+              ? resolve(msg("Setting up"))
               : thread.goal?.status === "active"
-                ? gt("Goal", { $context: "thread status: working on a goal" })
-                : gt("Working", { $context: "thread status" }),
+                ? resolve(msg("Goal", { $context: "thread status: working on a goal" }))
+                : resolve(msg("Working", { $context: "thread status" })),
           icon: "working" as const,
           className: "text-info-foreground",
         }
       : status === "waiting"
         ? {
-            label: gt("Waiting", { $context: "thread status" }),
+            label: resolve(msg("Waiting", { $context: "thread status" })),
             icon: "waiting" as const,
             className: "text-muted-foreground",
           }
         : status === "approval"
           ? {
-              label: gt("Approval", { $context: "thread status: needs approval" }),
+              label: resolve(msg("Approval", { $context: "thread status: needs approval" })),
               icon: "approval" as const,
               className: "text-warning-foreground",
             }
           : status === "input"
             ? {
-                label: gt("Input", { $context: "thread status: needs user input" }),
+                label: resolve(msg("Input", { $context: "thread status: needs user input" })),
                 icon: "input" as const,
                 className: "text-indigo-600 dark:text-indigo-300",
               }
             : status === "request"
               ? {
-                  label: gt("Request", { $context: "thread status: guest request" }),
+                  label: resolve(msg("Request", { $context: "thread status: guest request" })),
                   icon: "request" as const,
                   className: "text-guest-foreground",
                 }
               : status === "limited"
                 ? {
-                    label: gt("Limited", { $context: "thread status: usage limited" }),
+                    label: resolve(msg("Limited", { $context: "thread status: usage limited" })),
                     icon: "failed" as const,
                     className: "text-warning-foreground",
                   }
                 : status === "failed"
                   ? {
-                      label: gt("Failed", { $context: "thread status" }),
+                      label: resolve(msg("Failed", { $context: "thread status" })),
                       icon: "failed" as const,
                       className: "text-error-foreground",
                     }
                   : isWoke
                     ? {
-                        label: gt("Woke", { $context: "thread status: woke from snooze" }),
+                        label: resolve(
+                          msg("Woke", { $context: "thread status: woke from snooze" }),
+                        ),
                         icon: "woke" as const,
                         className: "text-warning-foreground",
                       }
                     : isUnread
                       ? {
-                          label: gt("Done", { $context: "thread status" }),
+                          label: resolve(msg("Done", { $context: "thread status" })),
                           icon: "done" as const,
                           className: "text-success-foreground",
                         }

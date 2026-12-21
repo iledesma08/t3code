@@ -5,7 +5,7 @@ import type {
   ThreadRunSummary,
   ThreadRuntimeSummary,
 } from "@t3tools/client-runtime/state/models";
-import type { useGT } from "gt-react";
+import { m } from "~/i18n/messages";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { makeThreadFixture } from "../../test-fixtures";
@@ -13,7 +13,6 @@ import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { buildSidebarProjectBarProps } from "./sidebarProjectBarModel";
 
 const environmentId = EnvironmentId.make("local");
-const gt = ((text: string) => text) as unknown as ReturnType<typeof useGT>;
 
 function group(
   id: string,
@@ -96,7 +95,7 @@ function makeInput(overrides: Partial<Parameters<typeof buildSidebarProjectBarPr
     projectScopeKeys: [] as string[],
     localLastVisitedAtById: {} as Record<string, string>,
     now: "2026-12-20T12:00:00.000Z",
-    gt,
+    resolve: m,
     snoozedLabel: "Snoozed",
     labels: { projects: "Projects", allProjects: "All projects", addProject: "Add project" },
     onSelectProject: vi.fn(),
@@ -140,6 +139,22 @@ describe("buildSidebarProjectBarProps", () => {
       { kind: "working", label: "Working", count: 1 },
       { kind: "done", label: "Done", count: 1 },
     ]);
+  });
+
+  it("compares machines independently of member order and distinguishes shared paths", () => {
+    const a = group("one", "api", "Laptop");
+    const b = group("two", "api", "Desktop");
+    const members = [...a.memberProjects, ...b.memberProjects];
+    const groups = [
+      { ...a, memberProjects: members },
+      { ...b, memberProjects: members.toReversed() },
+    ];
+    const names = (scopeGroups: SidebarProjectSnapshot[]) =>
+      buildSidebarProjectBarProps(makeInput({ scopeGroups })).tiles.map((tile) => tile.name);
+    expect(names(groups)).toEqual(["api · /projects/one", "api · /projects/two"]);
+    expect(new Set(names(groups.map((group) => ({ ...group, workspaceRoot: "/same" })))).size).toBe(
+      2,
+    );
   });
 
   it("counts a snoozed thread as Snoozed", () => {
