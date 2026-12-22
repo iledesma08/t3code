@@ -23,7 +23,8 @@ const CSS = `
 .t3-pb-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--ring, #888); }
 .t3-pb-tile[data-selected="true"] { border-color: var(--border, rgba(127,127,127,.35)); background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
 .t3-pb-tile-icon { position: relative; display: flex; flex-shrink: 0; }
-.t3-pb-all-icon, .t3-pb-plus-icon { width: 18px; height: 18px; }
+.t3-pb-all-icon { width: 18px; height: 18px; }
+.t3-pb-plus-icon { width: 16px; height: 16px; }
 .t3-pb-favicon { width: 24px; height: 24px; }
 .t3-pb-fallback-icon { width: 24px; height: 24px; border-radius: 6px; background: var(--muted, rgba(127,127,127,.2)); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
 .t3-pb-glow { position: absolute; inset: 0; border-radius: 6px; opacity: .85; pointer-events: none; }
@@ -103,7 +104,9 @@ function PlusIcon() {
 
 type FaviconComponent = ComponentType<{
   project: SidebarProjectBarProject;
+  fallbackProjects?: readonly SidebarProjectBarProject[] | undefined;
   className?: string;
+  defer?: boolean;
 }>;
 type HeaderButtonComponent = ComponentType<{
   label: string;
@@ -144,7 +147,7 @@ function FallbackHeaderButton({
 export default function activate(host: WebPluginHost) {
   const hasBuiltin = (slot: string) => host.features().some((entry) => entry.slot === slot);
   const ProjectFavicon: FaviconComponent = hasBuiltin(PROJECT_FAVICON_SLOT)
-    ? host.builtin<{ project: SidebarProjectBarProject; className?: string }>(PROJECT_FAVICON_SLOT)
+    ? (host.builtin(PROJECT_FAVICON_SLOT) as FaviconComponent)
     : FallbackFavicon;
   const HeaderButton: HeaderButtonComponent = hasBuiltin(HEADER_BUTTON_SLOT)
     ? host.builtin<{ label: string; onClick: () => void; children?: ReactNode }>(HEADER_BUTTON_SLOT)
@@ -336,7 +339,12 @@ export default function activate(host: WebPluginHost) {
                 props.onOpenProjectSettings(tile.key);
               }}
             >
-              <ProjectFavicon project={tile.project} className="t3-pb-favicon" />
+              <ProjectFavicon
+                project={tile.project}
+                fallbackProjects={tile.fallbackProjects}
+                className="t3-pb-favicon"
+                defer
+              />
             </ProjectTile>
           ))}
         </div>

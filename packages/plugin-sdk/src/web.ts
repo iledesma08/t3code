@@ -44,6 +44,8 @@ export interface SidebarProjectBarTile {
   readonly key: string;
   readonly name: string;
   readonly project: SidebarProjectBarProject;
+  /** Other checkouts of a grouped project, whose icon stands in when `project` has none. */
+  readonly fallbackProjects?: readonly SidebarProjectBarProject[];
   readonly selected: boolean;
   readonly statuses: readonly SidebarProjectBarStatus[];
 }
