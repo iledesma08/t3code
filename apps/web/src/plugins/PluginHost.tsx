@@ -1,3 +1,4 @@
+import { useLocation, useParams } from "@tanstack/react-router";
 import {
   CLIENT_HOST_SERVICES_PERMISSION,
   EnvironmentId,
@@ -20,8 +21,13 @@ import type {
 } from "~/components/CommandPalette.logic";
 import type { RightPanelSurface } from "~/rightPanelStore";
 
+import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
-import { useEnvironment, useEnvironmentHttpBaseUrl } from "~/state/environments";
+import {
+  useEnvironment,
+  useEnvironmentHttpBaseUrl,
+  usePrimaryEnvironmentId,
+} from "~/state/environments";
 import {
   builtinRenderer,
   PluginEnvironmentContext,
@@ -773,3 +779,20 @@ export function EnvironmentPluginHost({
 }
 
 /** The current route chooses the shell's environment; detail surfaces can select their own. */
+export function PluginHost({ children }: { children: React.ReactNode }) {
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const params = useParams({ strict: false });
+  const machine = useLocation({
+    select: (location) =>
+      "machine" in location.search && typeof location.search.machine === "string"
+        ? location.search.machine
+        : null,
+  });
+  const draft = useComposerDraftStore((store) =>
+    params.draftId ? store.getDraftSession(DraftId.make(params.draftId)) : null,
+  );
+  const environmentId = params.environmentId
+    ? EnvironmentId.make(params.environmentId)
+    : (draft?.environmentId ?? (machine ? EnvironmentId.make(machine) : primaryEnvironmentId));
+  return <EnvironmentPluginHost environmentId={environmentId}>{children}</EnvironmentPluginHost>;
+}

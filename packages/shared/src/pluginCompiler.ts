@@ -6,7 +6,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import * as NodePerfHooks from "node:perf_hooks";
-import * as Esbuild from "esbuild";
+import type * as Esbuild from "esbuild";
 import type { PluginManifest } from "@t3tools/contracts";
 
 type PluginEntries = NonNullable<PluginManifest["entries"]>;
@@ -38,6 +38,30 @@ const MAX_INPUT_BYTES = 16 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const MAX_RESOLUTION_PATHS = 24_000;
 const COMPILE_TIMEOUT_MS = 10_000;
+let esbuild: typeof Esbuild | undefined;
+
+/** Packaged apps keep esbuild in an asar archive, but its executable only spawns from beside it. */
+function loadEsbuild(): typeof Esbuild {
+  if (esbuild) return esbuild;
+  const require = NodeModule.createRequire(import.meta.url);
+  const entry = require.resolve("esbuild");
+  const unpacked = entry.replace(/\.asar(?=[\\/])/u, ".asar.unpacked");
+  if (unpacked === entry || process.env.ESBUILD_BINARY_PATH) return (esbuild = require("esbuild"));
+  const binary = NodeModule.createRequire(entry)
+    .resolve(
+      // oxlint-disable-next-line t3code/no-global-process-runtime -- names the esbuild package installed for this very process
+      `@esbuild/${process.platform}-${process.arch}/${process.platform === "win32" ? "esbuild.exe" : "bin/esbuild"}`,
+    )
+    .replace(/\.asar(?=[\\/])/u, ".asar.unpacked");
+  // esbuild reads this once while loading. Agents inherit the environment, so never leave it set.
+  process.env.ESBUILD_BINARY_PATH = binary;
+  try {
+    return (esbuild = require("esbuild"));
+  } finally {
+    delete process.env.ESBUILD_BINARY_PATH;
+  }
+}
+
 const LOADERS: Readonly<Record<string, Esbuild.Loader>> = {
   ".ts": "ts",
   ".tsx": "tsx",
@@ -244,7 +268,7 @@ export async function compilePluginEntries(
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let abort: (() => void) | undefined;
     try {
-      context = await Esbuild.context({
+      context = await loadEsbuild().context({
         absWorkingDir: root,
         entryPoints: [entry],
         outfile,

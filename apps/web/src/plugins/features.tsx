@@ -363,11 +363,9 @@ export function PluginSlot<Props extends object>({
         {additions.filter((entry) => entry.order >= 0).map(renderAddition)}
       </>
     );
-  return environmentId === inheritedEnvironmentId ? (
-    content
-  ) : (
-    <PluginEnvironmentContext value={environmentId}>{content}</PluginEnvironmentContext>
-  );
+  // Always provided: adding or dropping the provider as the shell switches environment would
+  // remount the feature, losing composer focus in a popped-out thread.
+  return <PluginEnvironmentContext value={environmentId}>{content}</PluginEnvironmentContext>;
 }
 
 /** Keeps generic call signatures, React 19 refs and component statics at the module boundary. */

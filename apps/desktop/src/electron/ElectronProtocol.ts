@@ -80,6 +80,10 @@ function makeDesktopContentSecurityPolicy(input: DesktopProtocolRegistrationInpu
     "'wasm-unsafe-eval'",
     ...(clerkOrigin ? [clerkOrigin] : []),
     "https://challenges.cloudflare.com",
+    // Trusted web plugins load as ESM from whichever environment serves them. Only the
+    // token-scoped plugin asset route is executable; other environment paths stay blocked.
+    "http://*:*/api/plugins/assets/",
+    "https://*:*/api/plugins/assets/",
   ];
 
   // User-configured environment origins are unknown here, so allow supported network schemes.
