@@ -138,7 +138,9 @@ export function UsageCustomWindow({
 
   function endNow() {
     const today = new Date();
-    setDraft({ ...draft, end: { day: today, time: localUsageTime(today) } });
+    // Keep the instant: when clocks fall back, the local time alone would mean an hour earlier.
+    const saved = new Date(Math.floor(today.getTime() / 60_000) * 60_000);
+    setDraft({ ...draft, end: { day: today, time: localUsageTime(today), saved } });
     setMonth(today);
     setNow(today);
   }
