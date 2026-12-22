@@ -1,7 +1,9 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { effectiveSnoozed, threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import type {
+  SidebarProjectBarProject,
   SidebarProjectBarProps,
   SidebarProjectBarStatus,
   SidebarProjectBarStatusKind,
@@ -143,6 +145,18 @@ function tileNames(groups: readonly SidebarProjectSnapshot[]) {
   });
 }
 
+function tileProject(
+  project: SidebarProjectSnapshot["memberProjects"][number] | SidebarProjectSnapshot,
+): SidebarProjectBarProject {
+  return {
+    environmentId: project.environmentId,
+    workspaceRoot: project.workspaceRoot,
+    title: project.title,
+    faviconPath: project.faviconPath ?? null,
+    projectIcon: project.projectIcon ?? null,
+  };
+}
+
 export function buildSidebarProjectBarProps(input: {
   readonly scopeGroups: readonly SidebarProjectSnapshot[];
   readonly threads: readonly EnvironmentThreadShell[];
@@ -180,13 +194,8 @@ export function buildSidebarProjectBarProps(input: {
     return {
       key: group.projectKey,
       name: names[index] ?? group.displayName,
-      project: {
-        environmentId: group.environmentId,
-        workspaceRoot: group.workspaceRoot,
-        title: group.title,
-        faviconPath: group.faviconPath ?? null,
-        projectIcon: group.projectIcon ?? null,
-      },
+      project: tileProject(group),
+      fallbackProjects: groupIconFallbacks(group.memberProjects, group).map(tileProject),
       selected: selectedKeys.has(group.projectKey),
       statuses: countStatuses(statuses),
     };

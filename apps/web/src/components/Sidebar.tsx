@@ -272,7 +272,6 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
-import { SidebarProjectBar } from "./sidebar/SidebarProjectBar";
 import { SidebarProjectBarSlot } from "./sidebar/SidebarProjectBarSlot";
 import { buildSidebarProjectBarProps } from "./sidebar/sidebarProjectBarModel";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
@@ -3831,37 +3830,28 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
             />
-            <SidebarProjectBar
-              scopeGroups={scopeGroups}
-              threads={listedThreads}
-              delegatedUnderParent={delegatedUnderParent}
-              projectScopeKeys={projectScopeKeys}
-              onSetProjectScopeKeys={setProjectScopeKeys}
-              onToggleProjectScopeKey={toggleProjectScopeKey}
-              onOpenProjectSettings={openProjectSettings}
-              onOpenAddProject={openAddProjectCommandPalette}
-              onFocus={() => setSearchFocused(false)}
-            />
             {hasProjectBar ? (
-              <ActiveProjectBar
-                scopeGroups={scopeGroups}
-                threads={listedThreads}
-                delegatedUnderParent={delegatedUnderParent}
-                projectScopeKeys={projectScopeKeys}
-                onSelectProject={(key, options) => {
-                  if (key === null) setProjectScopeKeys([]);
-                  else if (options?.shiftKey) toggleProjectScopeKey(key);
-                  else
-                    setProjectScopeKeys(
-                      projectScopeKeys.length === 1 && projectScopeKeys[0] === key ? [] : [key],
-                    );
-                }}
-                onOpenProjectSettings={(key) => {
-                  const group = scopeGroups.find((item) => item.projectKey === key);
-                  if (group) openProjectSettings(group);
-                }}
-                onOpenAddProject={openAddProjectCommandPalette}
-              />
+              <div onFocus={() => setSearchFocused(false)}>
+                <ActiveProjectBar
+                  scopeGroups={scopeGroups}
+                  threads={listedThreads}
+                  delegatedUnderParent={delegatedUnderParent}
+                  projectScopeKeys={projectScopeKeys}
+                  onSelectProject={(key, options) => {
+                    if (key === null) setProjectScopeKeys([]);
+                    else if (options?.shiftKey) toggleProjectScopeKey(key);
+                    else
+                      setProjectScopeKeys(
+                        projectScopeKeys.length === 1 && projectScopeKeys[0] === key ? [] : [key],
+                      );
+                  }}
+                  onOpenProjectSettings={(key) => {
+                    const group = scopeGroups.find((item) => item.projectKey === key);
+                    if (group) openProjectSettings(group);
+                  }}
+                  onOpenAddProject={openAddProjectCommandPalette}
+                />
+              </div>
             ) : null}
           </SidebarGroup>
         }

@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
+import { definePluginComponent } from "~/plugins/features";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -130,7 +131,13 @@ export function SidebarThreadHeader({
   );
 }
 
-export function SidebarHeaderIconButton({
+/** Plugins look this up by slot so their sidebar buttons match. */
+export const SidebarHeaderIconButton = definePluginComponent(
+  "component:components/sidebar/SidebarThreadHeader/SidebarHeaderIconButton",
+  BuiltinSidebarHeaderIconButton,
+);
+
+function BuiltinSidebarHeaderIconButton({
   label,
   tooltip = label,
   className,
