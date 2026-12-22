@@ -60,6 +60,22 @@ it("recognizes the provider from the remote when the identity has none", () => {
   });
 });
 
+it("labels an SSH host alias by the forge its canonical key resolves to", () => {
+  const props = buildThreadDetailsOpenInProps({
+    environmentId,
+    identity: identity({
+      remoteUrl: "git@github-work:acme/widgets.git",
+      canonicalKey: "github.com/acme/widgets",
+      provider: "unknown",
+    }),
+    label,
+  });
+  expect(props.repository).toMatchObject({
+    url: "https://github.com/acme/widgets",
+    label: "Open in GitHub",
+  });
+});
+
 it("has no repository without an identity or a web remote", () => {
   expect(
     buildThreadDetailsOpenInProps({ environmentId, identity: null, label }).repository,

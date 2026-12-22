@@ -64,10 +64,12 @@ export function buildThreadDetailsOpenInProps(input: {
       ? remoteHttps
       : (httpsUrlOfCanonicalKey(canonicalKey) ?? remoteHttps));
   if (url === null) return { environmentId, repository: null };
+  // The identity's provider describes its primary remote, which can differ from the origin opened.
+  const recognized = sourceControlClients.recognizeRemote(url)?.kind;
   const kind =
-    identity.provider ??
-    (remoteUrl === undefined ? undefined : sourceControlClients.recognizeRemote(remoteUrl)?.kind) ??
-    sourceControlClients.recognizeRemote(url)?.kind;
+    recognized !== undefined && recognized !== "unknown"
+      ? recognized
+      : (identity.provider ?? recognized);
   if (kind === undefined) return { environmentId, repository: null };
   const presentation = getSourceControlPresentationForKind(kind);
   if (presentation.definition.kind !== kind) return { environmentId, repository: null };
