@@ -41,6 +41,22 @@ export function usageWindowAvailability(
   return phase === "connecting" || phase === "reconnecting" ? "pending" : "disconnected";
 }
 
+function usageWindowKey(input: UsageSummaryInput): string {
+  return JSON.stringify({
+    sinceDay: input.sinceDay,
+    untilDay: input.untilDay,
+    timeZone: input.timeZone,
+    resolution: input.resolution,
+    sinceTime: input.sinceTime,
+    untilTime: input.untilTime,
+  });
+}
+
+/** Queries are cached by their serialized input, so every read and refresh must order it alike. */
+function canonicalUsageWindow(input: UsageSummaryInput): UsageSummaryInput {
+  return JSON.parse(usageWindowKey(input)) as UsageSummaryInput;
+}
+
 const usageByWindowAtom = Atom.family((windowKey: string) =>
   Atom.make((get): readonly EnvironmentUsageStatus[] => {
     const input = JSON.parse(windowKey) as UsageSummaryInput;
@@ -172,15 +188,7 @@ export function useUsage(
   hiddenProviders: ReadonlySet<UsageProviderKind> = NO_HIDDEN_PROVIDERS,
   custom = false,
 ): UsageView {
-  const windowKey = JSON.stringify({
-    sinceDay: input.sinceDay,
-    untilDay: input.untilDay,
-    timeZone: input.timeZone,
-    resolution: input.resolution,
-    sinceTime: input.sinceTime,
-    untilTime: input.untilTime,
-  });
-  const atom = usageByWindowAtom(windowKey);
+  const atom = usageByWindowAtom(usageWindowKey(input));
   const marked = useAtomValue(atom);
   const m = useMessages();
   const locale = useLocale();
@@ -226,7 +234,7 @@ export function useUsage(
             ) === "ready",
         )
         .map(({ environmentId }) => environmentId),
-      input: nextInput,
+      input: canonicalUsageWindow(nextInput),
     });
   };
 
