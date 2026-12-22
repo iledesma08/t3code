@@ -1,17 +1,12 @@
 # Plugin development
 
-Start with the running environment's `plugins_authoring_guide` MCP tool. Its overview
-returns the supported building blocks, recipes, and actual plugin directory. Request a
-recipe with your manifest id, for example
-`{"topic":"thread-panel","id":"local.sidechat"}`, to obtain ready-to-save UI starter
-files. Inspect the requested reference in the app and preserve its existing actions.
-Explicit requests for a different layout or behavior can replace the relevant pieces.
-
-The `service` and `provider` topics provide contract guidance rather than starter files.
-The service topic includes the live server service catalog; inspect the owning contract
-before wrapping or replacing it. Use the normal thread renderer and provider picker for
-T3 conversations, and the controlled UI components when another service owns the history
-and transport.
+This branch carries part of the plugin system from
+[PR #40222](https://github.com/pingdotgg/t3code/pull/40222): local web and server extensions, trust,
+the reviewed catalog, and the slots its components define. The SDK still types some registrations
+that nothing here consumes, so they succeed without any effect: thread panels, navigation items,
+palette and slash-command actions, provider drivers, and slots of unwrapped components.
+`host.features()` lists the slots that exist. Desktop-host and mobile extensions, and the authoring
+MCP tool, are absent.
 
 Use an isolated T3 home for development. A local extension lives at
 `<stateDir>/plugins/<directory>/plugin.json`, where `stateDir` is the active environment's
@@ -48,8 +43,8 @@ Web and server entries accept JavaScript, TypeScript, JSX, and TSX source. The h
 compiles a copied generation before activation. Normal `react` imports and automatic
 JSX use the client's own React; supported Effect imports use the host's Effect instance.
 
-The public SDK has process-specific type entry points at `@t3tools/plugin-sdk/web`,
-`/server`, `/native`, and `/desktop`, with identifier and manifest schemas at `/contracts`.
+The public SDK has process-specific type entry points at `@t3tools/plugin-sdk/web`
+and `/server`, with identifier and manifest schemas at `/contracts`.
 Use `import type` for the host API. The root `definePlugin` helper preserves an activation
 function or definition's type. Source exports live in
 [the SDK package](../../packages/plugin-sdk/package.json); editor typechecking needs the
@@ -57,13 +52,13 @@ SDK package, while the host compiler erases type imports without fetching depend
 
 ```tsx
 import { definePlugin } from "@t3tools/plugin-sdk";
-import type { PluginPanelProps, WebPluginHost } from "@t3tools/plugin-sdk/web";
+import type { ThreadDetailsOpenInProps, WebPluginHost } from "@t3tools/plugin-sdk/web";
 
 export default definePlugin((host: WebPluginHost) => {
-  function Notes({ threadRef }: PluginPanelProps) {
-    return <p>{threadRef.threadId}</p>;
+  function RepositoryUrl({ repository }: ThreadDetailsOpenInProps) {
+    return repository && <a href={repository.url}>{repository.label}</a>;
   }
-  host.panels.register([{ id: "notes", title: "Notes", component: Notes }]);
+  host.register([{ slot: "thread-details.open-in", component: RepositoryUrl }]);
 });
 ```
 
@@ -112,78 +107,11 @@ This additive slot retains the native composer and other plugins' notices. For u
 or other live data, read it through existing services or `host.invoke`; do not replace
 `chat.composer` to add a banner. Banner items also support actions, children, and dismissal.
 
-Use `host.ui.chat.Thread` with a durable `threadRef` to embed the normal chat view
-in a panel. It keeps the native model, effort, speed, permissions, attachments,
-timeline, and turn controls. An optional `contextThreadRef` includes that thread
-as read-only context on each send. Focus and shortcuts stay with the selected
-conversation; rendering a side thread does not navigate away from the main one.
+`host.ui.chat` exposes the app's own `Topbar`, breadcrumbs, `Banner`, `BannerStack`,
+`ComposerSurface`, `PromptEditor`, and `PrimaryActions` for matching layouts. They do not
+dispatch thread commands; the plugin owns any transport and history.
 
-Use the controlled `host.ui.chat` components for a conversation whose transport
-and history belong to a different service.
-`Topbar` and the breadcrumb components share the main header layout. `Timeline`
-accepts `{ conversationId, environmentId, messages, pending }` and renders the real
-virtualized message rows; each message has `id`, `role`, `text`, `createdAt`, and
-optional `streaming`. Give it its own stable conversation id, distinct from the
-source thread. `Composer` accepts `value`, `onChange`, `onSubmit`, `onInterrupt`,
-optional `pending`, `busy`, `disabled`, `placeholder`, `ariaLabel`, and `controls`.
-It uses the same editor, surface, and send/stop controls as the main composer.
-These controlled components do not dispatch thread commands; the plugin owns
-its transport and history. `ComposerSurface`, `PromptEditor`, and `PrimaryActions`
-are also available when composing a different layout. Components load on demand
-and participate in the normal feature registry.
-
-Every application component, including shared controls, has a discoverable component slot
-of the form `component:<src-relative-module>/<Name>`. `host.features()` lists loaded
-slots and their owners. File-route component, pending, error, and not-found renderers use
-`route:<file-route-path>/<renderer>`. Named feature slots such as `chat.composer` remain
-available for broader replacements. Builtins and external components register through the
-same registry; the host bootstrap and recovery controls remain available independently.
-
-Markdown element renderers expose `markdown.element.<tag>` slots with their original
-React Markdown props. Diff callbacks expose `diff.header.metadata`,
-`diff.header.filename-suffix`, `diff.header.prefix`, `diff.footer`, and `diff.annotation`.
-These receive live file metadata and the current rendering callbacks or annotation children,
-so replacements can preserve the existing controls and actions.
-
-Routes, navigation, and command-palette actions use the live contribution registry:
-
-```js
-export function activate(host) {
-  host.routes.register([
-    {
-      id: "overview",
-      title: "Project overview",
-      component: () => host.React.createElement("h1", null, "Project overview"),
-    },
-  ]);
-  const path = host.routes.path("overview");
-  host.navigation.register([
-    { id: "overview", title: "Project overview", path, location: "sidebar" },
-  ]);
-  host.actions.register([
-    {
-      id: "overview",
-      title: "Open project overview",
-      shortcut: "mod+alt+o",
-      run: ({ navigate }) => navigate(path),
-    },
-  ]);
-}
-```
-
-Declare `routing`, `ui`, and `actions` permissions for the corresponding registration
-APIs. Navigation locations include `sidebar` and `settings`. Route paths carry their
-environment selection. Action handlers receive that environment, the active thread when
-invoked from the palette, and a navigation function. `host.navigation.open(path)` opens
-a local route after activation. Registration is staged and removed with its generation.
-An action can declare `slashCommand: "side"` to appear as `/side` in the composer.
-Selecting or submitting the standalone command runs the action without sending a provider turn;
-existing built-in and provider command names take precedence. Set `requiresThread: true`
-when the action needs an existing thread.
-
-Register features, panels, and `host.style(css)` during activation. Panel controls appear
-in the thread's add-panel menu; `host.panels.open(threadRef, id)` is available after activation
-and accepts threads from the extension's own environment. `host.invoke(method, input)` calls
+Register features and `host.style(css)` during activation. `host.invoke(method, input)` calls
 that extension's server commands. Return a cleanup function or use `host.onDispose` for
 listeners and other resources. Cleanup runs on replacement, disable, or host disposal.
 
@@ -255,23 +183,6 @@ they finish. Replacements are built before the working generation retires. Regis
 cleanup callbacks share a 10-second deadline. Generation files are pruned, but the JavaScript
 runtime retains imported module objects until the process restarts.
 
-Provider extensions declare `"server:providers"` in manifest permissions and call
-`host.providers.register(driver)` during activation. Drivers implement
-[ProviderDriver](../../apps/server/src/provider/ProviderDriver.ts), including metadata,
-a configuration schema, and a scoped `create` factory. Each factory owns its instance's
-processes and state and releases them when its scope closes. Active instances retain their
-driver generation. Replacing or disabling a driver preserves its active turn and finite
-operations, including text generation, workspace discovery, authentication and ACP calls.
-New turns stop on its old generation. Replacement waits until sessions and operations drain;
-change subscriptions do not delay replacement.
-
-Registering a new driver does not create an instance. Add an entry to the environment's
-`settings.json` under `providerInstances`, for example
-`"custom": { "driver": "custom", "config": {} }`. Its config must match the driver's
-schema; omit `config` to use `defaultConfig()`. Configured instances then appear in provider
-settings and model selection. A driver that overrides a builtin kind uses that kind's
-existing instances. `host.providers.getBuiltin(kind)` returns the bundled driver for wrappers.
-
 `host.commands.wrap(pluginId, method, run)` requires `"server:commands"` and intercepts
 supported unary websocket commands. Streaming calls and HTTP, MCP, and scheduler callers
 of builtin services bypass these wrappers. These declarations control SDK registration;
@@ -312,43 +223,3 @@ The environment saves installed hashes in `<stateDir>/plugins-installed.json` an
 captured bytes on each reload, before executing server entries or serving client assets.
 Removing a catalog entry does not turn its installed package into an editable local plugin.
 Changed installed bytes are rejected; restore the approved tree to load it again.
-
-## Desktop host modules
-
-Desktop modules declare `entries.desktop` and live in the desktop host's
-`<stateDir>/plugins/<manifest-id>` directory. Their enabled state is independent of
-connected environments and is managed in Settings > Plugins > Desktop plugins.
-They start disabled. Saved files reload through immutable generations.
-
-Desktop activation supplies Effect, Schema, scoped service registration and commands.
-Declare `desktop:services` to add, replace or wrap desktop service factories.
-Web companions can call `host.desktop.invoke(method, input)` for commands registered
-by their own manifest id. `host.desktop` is null in clients without a desktop bridge.
-Plugin recovery includes desktop controls so failed interface contributions can be restored.
-
-## Native mobile
-
-Native interface extensions can provide a bounded declarative JSON component tree through
-their mobile entry. The connected environment serves immutable generations of that tree;
-enabled extensions reload when their files change. Trees can compose the client's real
-registered primitives, replace builtin interface trees, and preserve their existing callbacks
-through prop references. They do not execute downloaded JavaScript.
-
-Compiled React Native extensions are explicit Metro-bundled modules in
-[local.ts](../../apps/mobile/src/plugins/local.ts). They implement
-[NativePluginDefinition](../../apps/mobile/src/plugins/sdk.ts), use the supplied React and
-React Native instances, and register cleanup through `host.onDispose`. The definition's
-manifest id must match an installed extension on the connected environment. Its enabled
-state and active status determine whether that environment's native contributions load.
-Metro fast refresh updates these bundled development modules. Adding or changing native
-packages requires rebuilding the app.
-
-## Native Claude Code plugins
-
-A Claude provider instance accepts a `pluginDirectories` string array in its configuration.
-Use **Settings > Providers > Plugin directories** to edit it. These are native Claude Code
-packages with `.claude-plugin/plugin.json`, independent of this guide's T3 Code manifest
-and reviewed catalog. Paths are local to the environment; `~` expands there and relative
-paths resolve from the thread workspace. The session passes them through the Claude SDK's
-local plugin option, alongside an existing single `--plugin-dir` launch argument.
-Capability discovery loads their commands with hooks and plugin MCP discovery disabled.

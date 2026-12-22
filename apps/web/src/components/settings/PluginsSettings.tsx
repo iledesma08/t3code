@@ -554,8 +554,6 @@ function PluginOriginalEnvironmentPlugins({ environmentId }: { environmentId: En
     ),
   );
   const local = plugins.filter((plugin) => plugin.source !== "builtin");
-  const builtin = plugins.filter((plugin) => plugin.source === "builtin");
-  const visible = view === "builtin" ? builtin : local;
   return (
     <section className="space-y-4" aria-label={gt`Plugins`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -627,9 +625,6 @@ function PluginOriginalEnvironmentPlugins({ environmentId }: { environmentId: En
         <Toggle value="browse">
           <T>Browse</T>
         </Toggle>
-        <Toggle value="builtin">
-          <T>Built-in</T>
-        </Toggle>
       </ToggleGroup>
       {view === "browse" ? (
         <>
@@ -681,7 +676,7 @@ function PluginOriginalEnvironmentPlugins({ environmentId }: { environmentId: En
               <T>Loading plugins...</T>
             </p>
           ) : null}
-          {snapshot && visible.length === 0 ? (
+          {snapshot && local.length === 0 ? (
             <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
               {query ? (
                 <T>No matching plugins. Try another search.</T>
@@ -691,7 +686,7 @@ function PluginOriginalEnvironmentPlugins({ environmentId }: { environmentId: En
             </div>
           ) : null}
           <div className="grid gap-2 sm:grid-cols-2">
-            {visible.map((plugin) => (
+            {local.map((plugin) => (
               <PluginRow key={plugin.manifest.id} environmentId={environmentId} plugin={plugin} />
             ))}
           </div>
