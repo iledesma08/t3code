@@ -4,6 +4,7 @@ import { PencilIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
 import { resolveHour12 } from "../../timestampFormat";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
@@ -71,6 +72,12 @@ export function UsageCustomWindow({
   const [editing, setEditing] = useState<Endpoint>("start");
   const [month, setMonth] = useState(() => new Date());
   const [now, setNow] = useState(() => new Date());
+  const minute = useNowMinute();
+  const [seenMinute, setSeenMinute] = useState(minute);
+  if (minute !== seenMinute) {
+    setSeenMinute(minute);
+    setNow(() => new Date());
+  }
   const initialFocus = useRef<HTMLButtonElement>(null);
   const startTimeRef = useRef<HTMLInputElement>(null);
   const endTimeRef = useRef<HTMLInputElement>(null);
@@ -129,7 +136,18 @@ export function UsageCustomWindow({
     targetRef.current?.focus();
   }
 
+  function endNow() {
+    const today = new Date();
+    // Keep the instant: when clocks fall back, the local time alone would mean an hour earlier.
+    const saved = new Date(Math.floor(today.getTime() / 60_000) * 60_000);
+    setDraft({ ...draft, end: { day: today, time: localUsageTime(today), saved } });
+    setMonth(today);
+    setNow(today);
+  }
+
   const selected = draft.start.day ?? draft.end.day;
+  // A clock moved back can leave a saved window in the future.
+  const usableRecent = recent.filter((entry) => !customUsageBoundsError(entry, now.getTime()));
   return (
     <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
@@ -149,11 +167,14 @@ export function UsageCustomWindow({
             <XIcon aria-hidden />
           </PopoverClose>
         </div>
-        {open && recent.length > 0 && (
+        {open && usableRecent.length > 0 && (
           <RecentWindows
             bounds={bounds}
-            recent={recent}
+            recent={usableRecent}
             onSelect={(entry) => {
+              const selectNow = new Date();
+              setNow(selectNow);
+              if (customUsageBoundsError(entry, selectNow.getTime())) return;
               onSave(entry);
               setOpen(false);
             }}
@@ -187,7 +208,7 @@ export function UsageCustomWindow({
                 <TimePicker
                   ref={endpoint === "start" ? startTimeRef : endTimeRef}
                   size="compact"
-                  onNow={endpoint === "end" ? () => setNow(new Date()) : undefined}
+                  onNow={endpoint === "end" ? endNow : undefined}
                   aria-label={endpoint === "start" ? gt`Start time` : gt`End time`}
                   aria-invalid={instant === null || (instant !== undefined && instant > now)}
                   value={time}

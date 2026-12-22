@@ -109,31 +109,30 @@ it("opens on the last window and saves it unchanged, seconds included", async ()
     untilTime: new Date(2026, 10, 10, 9, 0, 47).toISOString(),
   };
   const save = vi.fn();
-  await using screen = await render(
+  await using _screen = await render(
     <UsageCustomWindow bounds={undefined} recent={[recent]} onSave={save} />,
   );
-  await screen.getByRole("button", { name: "Custom" }).click();
-  await expect.element(screen.getByLabelText("Start time")).toHaveValue("09:00");
-  await screen.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Custom" }).click();
+  await expect.element(page.getByLabelText("Start time")).toHaveValue("09:00");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   expect(save).toHaveBeenCalledWith(recent);
 });
 
-it("accepts Now for today's end time", async () => {
+it("moves an earlier end to today with Now", async () => {
   __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, timestampFormat: "24-hour" });
   vi.setSystemTime(new Date(2026, 10, 15, 12, 30));
   try {
     await using screen = await render(<Example />);
-    await screen.getByRole("button", { name: "Custom" }).click();
-    await screen.getByRole("button", { name: /November 14, 2026/ }).click();
-    await screen.getByRole("button", { name: /November 15, 2026/ }).click();
-    await screen.getByRole("button", { name: "Choose time" }).last().click();
-    await screen.getByRole("button", { name: "Now", exact: true }).click();
-    await expect.element(screen.getByLabelText("End time")).toHaveValue("12:30");
-    await screen.getByRole("button", { name: "Set", exact: true }).click();
-    await screen.getByRole("button", { name: "Save", exact: true }).click();
-    await expect
-      .element(screen.getByRole("button", { name: "Custom" }))
-      .toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Custom" }).click();
+    await page.getByRole("button", { name: /November 13, 2026/ }).click();
+    await page.getByRole("button", { name: /November 14, 2026/ }).click();
+    await page.getByRole("button", { name: "Choose time" }).last().click();
+    await page.getByRole("button", { name: "Now", exact: true }).click();
+    await expect.element(page.getByLabelText("End time")).toHaveValue("12:30");
+    await page.getByRole("button", { name: "Set", exact: true }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    const saved = `to ${new Date(2026, 10, 15, 12, 30).toISOString()}`;
+    await expect.element(screen.getByRole("status").filter({ hasText: saved })).toBeVisible();
   } finally {
     vi.useRealTimers();
   }
@@ -146,16 +145,16 @@ it("applies a recent window and closes", async () => {
     untilTime: new Date(2026, 10, day, 10, 21).toISOString(),
   });
   const save = vi.fn();
-  await using screen = await render(
+  await using _screen = await render(
     <UsageCustomWindow bounds={window(10)} recent={[window(10), window(8)]} onSave={save} />,
   );
-  await screen.getByRole("button", { name: "Custom" }).click();
+  await page.getByRole("button", { name: "Custom" }).click();
   await expect
-    .element(screen.getByRole("button", { name: /Nov 10.*09:15.*10:21/ }))
+    .element(page.getByRole("button", { name: /Nov 10.*09:15.*10:21/ }))
     .toHaveAttribute("aria-pressed", "true");
-  await screen.getByRole("button", { name: /Nov 8.*09:15.*10:21/ }).click();
+  await page.getByRole("button", { name: /Nov 8.*09:15.*10:21/ }).click();
   expect(save).toHaveBeenCalledWith(window(8));
   await expect
-    .element(screen.getByRole("button", { name: "Save", exact: true }))
+    .element(page.getByRole("button", { name: "Save", exact: true }))
     .not.toBeInTheDocument();
 });
