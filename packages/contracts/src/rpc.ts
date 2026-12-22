@@ -1,4 +1,22 @@
 import {
+  PluginAuthoringGuide,
+  PluginAuthoringGuideInput,
+  PluginError,
+  PluginInvokeInput,
+  PluginInvokeResult,
+  PluginListInput,
+  PluginReloadInput,
+  PluginSetEnabledInput,
+  PluginSnapshot,
+} from "./plugins.ts";
+import {
+  PluginRegistryError,
+  PluginRegistryInstallInput,
+  PluginRegistryInstallResult,
+  PluginRegistryListInput,
+  PluginRegistrySnapshot,
+} from "./pluginRegistry.ts";
+import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
@@ -539,6 +557,15 @@ import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 
 export const WS_METHODS = {
+  pluginsRegistryList: "plugins.registry.list",
+  pluginsRegistryInstall: "plugins.registry.install",
+  pluginsList: "plugins.list",
+  pluginsAuthoringGuide: "plugins.authoringGuide",
+  pluginsSearch: "plugins.search",
+  pluginsSubscribe: "plugins.subscribe",
+  pluginsSetEnabled: "plugins.setEnabled",
+  pluginsReload: "plugins.reload",
+  pluginsInvoke: "plugins.invoke",
   projectsListEntries: "projects.listEntries",
   projectsListIgnoredFiles: "projects.listIgnoredFiles",
   projectsReadFile: "projects.readFile",
@@ -2786,6 +2813,52 @@ export const WsRpcGroup = RpcGroup.make(
   WsIssueTrackersListRpc,
   WsIssueTrackersConnectRpc,
   WsIssueTrackersBindProjectRpc,
+  Rpc.make(WS_METHODS.pluginsAuthoringGuide, {
+    payload: PluginAuthoringGuideInput,
+    success: PluginAuthoringGuide,
+    error: EnvironmentAuthorizationError,
+  }),
+  Rpc.make(WS_METHODS.pluginsRegistryList, {
+    payload: PluginRegistryListInput,
+    success: PluginRegistrySnapshot,
+    error: Schema.Union([PluginRegistryError, EnvironmentAuthorizationError]),
+  }),
+  Rpc.make(WS_METHODS.pluginsRegistryInstall, {
+    payload: PluginRegistryInstallInput,
+    success: PluginRegistryInstallResult,
+    error: Schema.Union([PluginError, PluginRegistryError, EnvironmentAuthorizationError]),
+  }),
+  Rpc.make(WS_METHODS.pluginsList, {
+    payload: PluginListInput,
+    success: PluginSnapshot,
+    error: EnvironmentAuthorizationError,
+  }),
+  Rpc.make(WS_METHODS.pluginsSearch, {
+    payload: PluginListInput,
+    success: PluginSnapshot,
+    error: EnvironmentAuthorizationError,
+  }),
+  Rpc.make(WS_METHODS.pluginsSubscribe, {
+    payload: PluginListInput,
+    success: PluginSnapshot,
+    error: EnvironmentAuthorizationError,
+    stream: true,
+  }),
+  Rpc.make(WS_METHODS.pluginsSetEnabled, {
+    payload: PluginSetEnabledInput,
+    success: PluginSnapshot,
+    error: Schema.Union([PluginError, EnvironmentAuthorizationError]),
+  }),
+  Rpc.make(WS_METHODS.pluginsReload, {
+    payload: PluginReloadInput,
+    success: PluginSnapshot,
+    error: Schema.Union([PluginError, EnvironmentAuthorizationError]),
+  }),
+  Rpc.make(WS_METHODS.pluginsInvoke, {
+    payload: PluginInvokeInput,
+    success: PluginInvokeResult,
+    error: Schema.Union([PluginError, EnvironmentAuthorizationError]),
+  }),
   WsGuestShareCreateRpc,
   WsServerProbeRpc,
   WsServerGetConfigRpc,

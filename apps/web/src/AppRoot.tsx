@@ -19,6 +19,9 @@ import { QuitHoldOverlay } from "./components/QuitHoldOverlay";
 import { I18nProvider } from "./i18n/I18nProvider";
 import { AppAtomRegistryProvider } from "./rpc/atomRegistry";
 import type { AppRouter } from "./router";
+import { EnvironmentPluginHost } from "./plugins/PluginHost";
+import { PluginRecoveryManager } from "./plugins/RecoveryManager";
+import { usePrimaryEnvironmentId } from "./state/environments";
 
 function AppNotifications({ router }: { readonly router: AppRouter }) {
   const m = useStableCallback(useMessages());
@@ -41,14 +44,33 @@ function AppNotifications({ router }: { readonly router: AppRouter }) {
   return null;
 }
 
+function PersistentBrowserPluginHosts() {
+  const environmentId = usePrimaryEnvironmentId();
+  return (
+    <EnvironmentPluginHost environmentId={environmentId}>
+      <ElectronBrowserHost />
+    </EnvironmentPluginHost>
+  );
+}
+
+function RoutedPluginClient({ router }: { readonly router: AppRouter }) {
+  const environmentId = usePrimaryEnvironmentId();
+  return (
+    <EnvironmentPluginHost environmentId={environmentId}>
+      <RouterProvider router={router} />
+    </EnvironmentPluginHost>
+  );
+}
+
 // Keep webviews outside the router but inside its atom registry so route changes preserve them.
 export function AppRoot({ router }: { readonly router: AppRouter }) {
   return (
     <I18nProvider>
       <AppAtomRegistryProvider>
         <AppNotifications router={router} />
-        <RouterProvider router={router} />
-        <ElectronBrowserHost />
+        <RoutedPluginClient router={router} />
+        <PersistentBrowserPluginHosts />
+        <PluginRecoveryManager />
         <QuitHoldOverlay />
       </AppAtomRegistryProvider>
     </I18nProvider>

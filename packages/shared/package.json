@@ -782,6 +782,18 @@
       "types": "./src/paletteSearchCopy.ts",
       "import": "./src/paletteSearchCopy.ts"
     },
+    "./pluginCompiler": {
+      "types": "./src/pluginCompiler.ts",
+      "import": "./src/pluginCompiler.ts"
+    },
+    "./pluginRuntime": {
+      "types": "./src/pluginRuntime.ts",
+      "import": "./src/pluginRuntime.ts"
+    },
+    "./pluginKernel": {
+      "types": "./src/pluginKernel.ts",
+      "import": "./src/pluginKernel.ts"
+    },
     "./markdownTaskEdits": {
       "types": "./src/markdownTaskEdits.ts",
       "import": "./src/markdownTaskEdits.ts"
@@ -812,6 +824,7 @@
     "@t3tools/contracts": "workspace:*",
     "culori": "catalog:",
     "effect": "catalog:",
+    "esbuild": "0.28.2",
     "ffi-rs": "1.3.2",
     "get-east-asian-width": "^1.6.0",
     "gt-i18n": "12.0.0-samsara.21",

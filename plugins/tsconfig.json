@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "erasableSyntaxOnly": false,
+    "verbatimModuleSyntax": false,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "ES2024.Promise", "ESNext.Disposable", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@t3tools/plugin-sdk/web": ["../packages/plugin-sdk/src/web.ts"],
+      "@t3tools/plugin-sdk/*": ["../packages/plugin-sdk/src/*"],
+      "react": ["../apps/web/node_modules/@types/react"],
+      "react/*": ["../apps/web/node_modules/@types/react/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

@@ -15,6 +15,12 @@ import { projectIconColorClassName } from "../projectIconColors";
 import { ProjectMonogram } from "./ProjectMonogram";
 import { observeIntersection } from "~/lib/observeIntersection";
 import { cn } from "~/lib/utils";
+import { definePluginComponent } from "~/plugins/features";
+
+export const ProjectFavicon = definePluginComponent(
+  "component:components/ProjectFavicon/ProjectFavicon",
+  PluginOriginalProjectFavicon,
+);
 
 // All lucide icons load as one chunk, only once a project uses a lucide override.
 const LucideProjectIcon = lazy(() =>
@@ -80,7 +86,7 @@ function renderExplicitProjectIcon(
   return null;
 }
 
-export function ProjectFavicon(input: ProjectFaviconProps) {
+function PluginOriginalProjectFavicon(input: ProjectFaviconProps) {
   const explicit = renderExplicitProjectIcon(input.project.projectIcon, input.className);
   if (explicit !== null) return explicit;
   if (input.defer) return <DeferredAutomaticProjectFavicon {...input} />;

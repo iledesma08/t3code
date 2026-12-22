@@ -7669,7 +7669,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ]
       }
@@ -8326,6 +8330,24 @@
   "3c508acf751e65ff": "记录的内容（之后）",
   "d3d4906c67de01ee": "文件资源管理器",
   "3a046338454e5d36": "文件",
+  "8f8fa7d3966880a6": "Plugin recovery",
+  "ac7a5d23a68ceeb0": "Close plugin recovery",
+  "6077c48cc8645782": "Recovery environment",
+  "443a3907cc8294b4": [
+    ["id"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " loaded interface contribution"],
+        "other": [["count"], " loaded interface contributions"]
+      }
+    ]
+  ],
+  "75fb45be9795d1e4": "Plugin recovery",
+  "cc5d2f5ce8ee576e": "Environment",
+  "575b4e34f4576b23": "Updating...",
   "76711c22a3f59fcb": "复制错误报告时剪贴板 API 不可用。",
   "7a679c7892b828b7": "无法将错误报告复制到剪贴板。",
   "207c38a9d85f6d9a": "发生意外的路由错误。",
@@ -8363,6 +8385,7 @@
     },
     " 以更改其设置。"
   ],
+  "dd9f632baf9ab1fc": "Connect an environment to open this extension.",
   "886648d451e3a22e": "预览仅在桌面应用中可用",
   "5941315e5a7107f4": "请在桌面应用中打开 T3 Code 以使用内置预览。",
   "ea57f4b5a0a6b25f": [
@@ -9390,6 +9413,8 @@
   "5a0125dd9241cdec": "加载中…",
   "292cccd1075abd6e": "提供方没有记录这次调用启动了哪些子智能体。",
   "893bb44a7b9c9094": "刷新",
+  "daf4eddcd016be63": "This plugin screen is unavailable.",
+  "a3c22cc1812a6d1f": "Enable the plugin to open this screen.",
   "9c1ae7fa9c9b2d0d": "更早的步骤未显示。",
   "19074843c7d134dc": "暂无记录。",
   "fa0f26ad5ff3153c": "打开",
@@ -12621,7 +12646,17 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " 想要合并到 ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 想要合并到 ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": [
     "复制 ",
@@ -14176,7 +14211,14 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
-  "a3d03da7c8b9912e": ["关联于", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "关联于",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -14202,8 +14244,24 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": ["已关联 ", ["count"], " 个"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 个开放"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已关联 ", ["count"], " 个"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个开放"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
@@ -14539,6 +14597,9 @@
   "357990deea2bcf58": "智能体提供方",
   "615119bd425385a3": "配置不含凭据的路由信息。请求头只能写入，无法读取。",
   "ab5a2a5731282a75": "停用",
+  "df0b13d74a5eae90": "Enable",
+  "119fdf3a37955ebd": "Connect an environment to manage its plugins.",
+  "051706647cb4cf1c": "Desktop plugins",
   "6a2ffa44596f88ca": "个人",
   "ec1861cb511607a6": "添加 ChatGPT 账户",
   "2586a4f199e1b2ab": "每个账户都有独立的 Codex 实例和登录信息。请在登录页面选择另一个账户。",
@@ -14847,7 +14908,15 @@
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "提供方状态检查间隔",
   "bae66b38e31db722": "刷新提供方的可用状态、版本和认证状态。模型目录是否更新取决于“提供方更新检查”设置。",
   "4105164e21ea3baf": "主机电源监测",
@@ -17166,6 +17235,83 @@
   "60e3ffec40c4e36a": "重试安装",
   "d0fc32ed0bc10add": "安装托管运行环境",
   "b262e505f1757e67": ["安装 ", ["name"]],
+  "60b330d6c0b5f65c": "Plugins",
+  "92ef720987bc2a06": "Search plugins",
+  "074fd8a2d675ee08": "Search plugins...",
+  "c18e65d15cb9926e": "Plugin library",
+  "bec53e134f4869f0": "Review access",
+  "cfe723880d667d71": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Version ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "e398e4f5da6b8d8c": "View source",
+  "02d6b7a50c4eb767": "On this desktop",
+  "70f059274a2b10dc": "Loading desktop plugins...",
+  "08049b7a0b538d32": "No desktop plugins installed.",
+  "7a79e656d047964f": "Runs on this computer, independently of connected environments.",
+  "ad37779ce91e08d7": "Local development is approved on this device, including future edits.",
+  "5044d7d2cbc3eafd": "This version is approved on this device.",
+  "912d0448c5fd3b18": "Approval applies only to this device.",
+  "dcaf571eae2fc043": "Approved web code has full client privileges: it can read conversations and stored credentials, act on any connected environment, and use the desktop bridge.",
+  "a7f048e8472cb5c4": "Package details",
+  "bcc59dc904642296": [
+    "Environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ac2db901012f2efe": "Environment: Unavailable",
+  "e18294fc34304f26": [
+    "SHA-256: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "f3752d6eb4e24e77": "SHA-256: Waiting for a content hash",
+  "7f20a0379cf4d74d": [
+    "Trusting local development allows future edits in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to run automatically on this device."
+  ],
+  "030a2da7496bfce3": "Trust this version",
+  "f538f9746de77085": "Trust local development",
+  "e9459149a38c95c1": "Revoke trust",
+  "e81bc24b5d85b21e": [
+    "Reviewed by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "2cc8f8b2f73d0bd0": "Installs disabled. Enable it when you're ready.",
+  "5c174688fdb31c00": "Installed",
+  "294a64da18f11c1c": "Installing...",
+  "b848773fd942cc02": "Install",
+  "ebf33274ee2bbd52": "Plugins",
+  "3a8be1890efdcada": "Add local plugin",
+  "45295a2a46ca77fd": "Add a local plugin",
+  "2823d4b66778dbf7": "Place a plugin directory with plugin.json in this environment's userdata/plugins folder, then refresh this page.",
+  "d283e1344f2ea2c5": "Enable it here and review access on each device. Local development approval lets saved edits reload automatically.",
   "d7e47f109b65f645": "移除下载的运行环境",
   "38ba1e4df20cf7d1": "使用下方的自定义可执行文件路径。安装后仍保留此路径。",
   "562e6d8722eaec1e": "无法自动安装。请设置可执行文件路径或使用其他环境。",
@@ -19281,6 +19427,26 @@
   ],
   "3d5a80b3632103bb": "适用于编辑器的社区配色主题。",
   "f02a82691ebf5309": ["查看 ", ["name"], " 的源码"],
+  "145c2e2bfee002e4": ["Review access for ", ["name"]],
+  "c208fde5e4604579": ["Details for ", ["name"]],
+  "47c4c29bff649d94": "Desktop plugins",
+  "c0ae9926e93d3f2d": "Desktop",
+  "e5bf2a555997c330": "Error",
+  "298e25fbdab418a6": "Enabled",
+  "c2672f5936690d87": "Disabled",
+  "12a42b249f00cfc3": ["Reload desktop ", ["name"]],
+  "62c3cde70802bac4": ["Enable desktop ", ["name"]],
+  "aa4d7a03e616cf05": "The environment could not update this plugin.",
+  "76f2ad35b731ccc0": "Needs approval",
+  "6e25c2cf273ea796": "Loading",
+  "8ab54cc1787d741e": "Built-in",
+  "ba994e8b3e5d8422": "Reviewed",
+  "686929b6f9977ead": "Local",
+  "799e2d7b3b0ac0fd": "Enable this plugin before approving its compiled version.",
+  "9830a8096f21ea4a": ["Trust this version of ", ["name"], " on this device"],
+  "8e3964f630778295": ["Trust local development of ", ["name"], " on this device"],
+  "1ad20615dbc5941a": ["Revoke trust for ", ["name"], " on this device"],
+  "695727c791f9f908": ["Reload ", ["name"]],
   "7db56829d11fb697": ["正在更新 ", ["name"]],
   "1edeca56924fd717": ["正在安装 ", ["name"]],
   "ea5bf68561e439e3": "正在更新…",
@@ -19675,6 +19841,14 @@
   ],
   "625f25278bc683ba": "已选择的环境（不可用）",
   "e69e34d4f44d4136": "内置",
+  "c1ba27d650cb3141": "Reviewed plugins for this environment. Install, then enable when you're ready.",
+  "0fceafde5534f56f": "Loading plugins...",
+  "3933dcaee846fc9d": "No matching plugins. Try another search.",
+  "bf377f27f5372a83": "No reviewed plugins available yet.",
+  "d8f9cc267ce505bc": "Connect to an environment with plugin support.",
+  "9b8d008925334ed3": "No plugins installed yet.",
+  "2d4008edcc90a758": "Connect or update this environment to manage plugins.",
+  "6128f5900ed0b589": "Choose an environment to manage its plugins.",
   "cddc988a3dec56bf": "使用基准分支所跟踪的远程分支的最新提交，即使名称不同。未跟踪远程分支时，使用 origin 上的同名分支。远程分支不存在时，使用本地分支。",
   "16c4d5f3c37666d0": "重置新工作树从远程开始为默认值",
   "d013fecdabd3c75f": "默认从远程分支创建新工作树",
@@ -19824,6 +19998,7 @@
   "b35682794f0edef1": "连接",
   "b9ffed6cd6a28aed": [["label"], " 账户和 token"],
   "867dca6444e71536": [["label"], " 凭据"],
+  "e06015d16fafa6ba": "extensions local registry hot reload enable disable",
   "02c2801b9dccd002": "任何 本地 文件 未提交 更改 已编辑 已跟踪 文件 忽略 env 构建 输出 清理",
   "12c1de79bb31a6e0": "存储 清理 立即运行 结果 报告 已移除 已保留 失败",
   "97338960aeefa5d8": "工作树清理",
@@ -22009,8 +22184,24 @@
   "f98a3eced4876b0c": "娱乐与生活",
   "99787fcc8906b220": "表情",
   "9f218771174cc38d": "字母图标",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["已撰写 ", ["count"], " 份 T3 反馈"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22025,8 +22216,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["已搜索 T3 工具 ", ["count"], " 次"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["尝试搜索 T3 工具 ", ["count"], " 次"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22100,8 +22307,22 @@
   "a0a40e4f3b7652dd": [["label"], "条目"],
   "6bfbb7478e35f0f6": "词典",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": ["（经由 ", { "i": 3, "v": "v" }, "）"] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        "（经由 ",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "）"
+      ]
+    }
   ],
   "1d39176684bf17b3": "无法插入技能说明。请选择完整且可读的本地技能文件。",
   "c626556267b04869": "听写内容未发送。请先安全保存或移除原草稿中的密钥，然后重新发送。",
@@ -22125,9 +22346,23 @@
     " 所有者的设置。"
   ],
   "a21254b9f28477f8": [["repository"], " 使用的 ", ["label"], " 账户"],
-  "ee6b90e6f14ca6b5": ["默认（", { "t": "RedactedLogin", "i": 1 }, "）"],
+  "ee6b90e6f14ca6b5": [
+    "默认（",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    "）"
+  ],
   "affaa9baf4210546": "默认",
-  "9074ac3bf0bf490a": ["此登录账户已不再登录，因此 ", { "i": 1, "v": "v" }, " 使用默认账户。"],
+  "9074ac3bf0bf490a": [
+    "此登录账户已不再登录，因此 ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 使用默认账户。"
+  ],
   "4e1b110c75783939": "清除覆盖",
   "8c55d525001ecbb6": "仓库所有者",
   "4e15e440ba9dc3f5": "仓库",

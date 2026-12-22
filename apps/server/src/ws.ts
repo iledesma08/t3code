@@ -317,6 +317,7 @@ import * as PullRequestService from "./pullRequest/PullRequestService.ts";
 import * as IssueService from "./issue/IssueService.ts";
 import * as ThreadIssueService from "./orchestration-v2/ThreadIssueService.ts";
 import * as IssueTrackerConnections from "./issue/IssueTrackerConnections.ts";
+import * as Plugins from "./plugins/PluginService.ts";
 import * as PullRequestReviewGuideService from "./pullRequest/PullRequestReviewGuideService.ts";
 import { listLinkedPullRequestThreads } from "./pullRequest/linkedThreads.ts";
 import { pullRequestSyncKey } from "./pullRequest/pullRequestSyncKey.ts";
@@ -3387,6 +3388,7 @@ const layerWsRpc = (
         const issues = yield* IssueService.IssueService;
         const threadIssues = yield* ThreadIssueService.ThreadIssueService;
         const issueTrackers = yield* IssueTrackerConnections.IssueTrackerConnections;
+        const plugins = yield* Plugins.PluginService;
         const reviewGuides = yield* PullRequestReviewGuideService.PullRequestReviewGuideService;
         const pullRequestSync = yield* PullRequestSyncReactor.PullRequestSyncReactor;
         const deviceService = yield* DeviceService.DeviceService;
@@ -3632,6 +3634,15 @@ const layerWsRpc = (
           [WS_METHODS.issueTrackersList]: () => issueTrackers.list,
           [WS_METHODS.issueTrackersConnect]: (input) => issueTrackers.connect(input),
           [WS_METHODS.issueTrackersBindProject]: (input) => issueTrackers.bindProject(input),
+          [WS_METHODS.pluginsRegistryList]: (input) => plugins.registryList(input),
+          [WS_METHODS.pluginsRegistryInstall]: (input) => plugins.registryInstall(input),
+          [WS_METHODS.pluginsList]: (input) => plugins.list(input),
+          [WS_METHODS.pluginsAuthoringGuide]: (input) => plugins.authoringGuide(input),
+          [WS_METHODS.pluginsSearch]: (input) => plugins.list(input),
+          [WS_METHODS.pluginsSubscribe]: (input) => plugins.subscribe(input),
+          [WS_METHODS.pluginsSetEnabled]: (input) => plugins.setEnabled(input),
+          [WS_METHODS.pluginsReload]: (input) => plugins.reload(input),
+          [WS_METHODS.pluginsInvoke]: (input) => plugins.invoke(input),
           [ORCHESTRATION_V2_WS_METHODS.stopWorkflow]: (input) =>
             threadManagement.stopWorkflow(input),
           [ORCHESTRATION_V2_WS_METHODS.forceStopThread]: (input) =>

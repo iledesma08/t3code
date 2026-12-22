@@ -1,3 +1,6 @@
+import { definePluginFeature, PluginSlot } from "~/plugins/features";
+import type { ComposerBannerContributionProps } from "~/plugins/api";
+
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -720,7 +723,7 @@ function createComposerCitationVoiceDraft(input: {
   };
 }
 
-export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps) {
+export const BuiltinChatComposer = memo(function ChatComposer(props: ChatComposerProps) {
   const gt = useGT();
   const m = useMessages();
   const {
@@ -4899,6 +4902,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
+          <PluginSlot<ComposerBannerContributionProps>
+            slot="chat.composer.banners"
+            props={{
+              environmentId,
+              threadRef: routeKind === "server" ? routeThreadRef : null,
+            }}
+          />
           <ReadAloudBar />
           {showComposerTopDrawer ? (
             <ComposerBanner.Attachment>
@@ -5409,3 +5419,5 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </>
   );
 });
+
+export const ChatComposer = definePluginFeature("chat.composer", BuiltinChatComposer);

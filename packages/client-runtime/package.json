@@ -252,6 +252,18 @@
       "types": "./src/state/resumeThread.ts",
       "default": "./src/state/resumeThread.ts"
     },
+    "./plugins/runtime": {
+      "types": "./src/plugins/runtime.ts",
+      "default": "./src/plugins/runtime.ts"
+    },
+    "./plugins": {
+      "types": "./src/plugins/index.ts",
+      "default": "./src/plugins/index.ts"
+    },
+    "./state/plugins": {
+      "types": "./src/state/plugins.ts",
+      "default": "./src/state/plugins.ts"
+    },
     "./operations": {
       "types": "./src/operations/index.ts",
       "default": "./src/operations/index.ts"

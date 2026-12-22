@@ -4,6 +4,12 @@ import type { RelayManagedEndpointRuntimeConfig } from "@t3tools/contracts/relay
 import * as Random from "effect/Random";
 import * as EnvironmentKeys from "./cloud/environmentKeys.ts";
 import * as AssetSigner from "./assets/AssetSigner.ts";
+import * as Plugins from "./plugins/PluginService.ts";
+import * as PluginCatalog from "./plugins/PluginCatalog.ts";
+import { pluginAssetRouteLayer, pluginHttpRouteLayer } from "./plugins/http.ts";
+import { layerPluginEventSink } from "./plugins/builtin/threads.ts";
+import { layerWithEnabled } from "@t3tools/shared/pluginKernel";
+import { ProviderDriverCatalogLive } from "./provider/ProviderDriverCatalog.ts";
 import * as WorkspacePreviewRevisions from "./assets/WorkspacePreviewRevisions.ts";
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
@@ -960,7 +966,13 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
   ),
 );
 
-const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
+const layerRuntimeDependencies = Plugins.eventsLayer.pipe(
+  Layer.provide(layerPluginEventSink),
+  Layer.provideMerge(layerRuntimeCoreDependencies),
+  Layer.provideMerge(Plugins.layer),
+  Layer.provideMerge(PluginCatalog.layer),
+  Layer.provideMerge(ProviderDriverCatalogLive),
+  Layer.provideMerge(layerWithEnabled({})),
   Layer.provideMerge(layerUsage),
   Layer.provideMerge(layerBackground),
   // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
@@ -1008,6 +1020,8 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerOtlpTracesProxyRoute,
     ServerHttp.layerDesktopReadinessProofRoute,
     ServerHttp.layerAssetRoute,
+    pluginAssetRouteLayer,
+    pluginHttpRouteLayer,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
     LinkThreadHttp.layer,

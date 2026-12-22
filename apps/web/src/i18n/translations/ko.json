@@ -7838,7 +7838,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -8516,6 +8524,24 @@
   "3c508acf751e65ff": "변경 후 기록된 내용",
   "d3d4906c67de01ee": "파일 탐색기",
   "3a046338454e5d36": "파일",
+  "8f8fa7d3966880a6": "Plugin recovery",
+  "ac7a5d23a68ceeb0": "Close plugin recovery",
+  "6077c48cc8645782": "Recovery environment",
+  "443a3907cc8294b4": [
+    ["id"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " loaded interface contribution"],
+        "other": [["count"], " loaded interface contributions"]
+      }
+    ]
+  ],
+  "75fb45be9795d1e4": "Plugin recovery",
+  "cc5d2f5ce8ee576e": "Environment",
+  "575b4e34f4576b23": "Updating...",
   "76711c22a3f59fcb": "오류 보고서를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "7a679c7892b828b7": "오류 보고서를 클립보드에 복사하지 못했습니다.",
   "207c38a9d85f6d9a": "예기치 않은 라우터 오류가 발생했습니다.",
@@ -8560,6 +8586,7 @@
     },
     "을(를) 다시 연결하세요."
   ],
+  "dd9f632baf9ab1fc": "Connect an environment to open this extension.",
   "886648d451e3a22e": "미리 보기는 데스크톱 전용입니다",
   "5941315e5a7107f4": "앱 내 미리 보기를 사용하려면 데스크톱 앱에서 T3 Code를 여세요.",
   "ea57f4b5a0a6b25f": [
@@ -9602,6 +9629,8 @@
   "5a0125dd9241cdec": "불러오는 중…",
   "292cccd1075abd6e": "제공자에 이 호출이 시작한 서브에이전트 기록이 없습니다.",
   "893bb44a7b9c9094": "새로 고침",
+  "daf4eddcd016be63": "This plugin screen is unavailable.",
+  "a3c22cc1812a6d1f": "Enable the plugin to open this screen.",
   "9c1ae7fa9c9b2d0d": "이전 단계는 표시되지 않습니다.",
   "19074843c7d134dc": "아직 기록이 없습니다.",
   "fa0f26ad5ff3153c": "열기",
@@ -12891,9 +12920,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14442,7 +14477,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14474,8 +14516,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -14812,6 +14870,9 @@
   "357990deea2bcf58": "에이전트 제공자",
   "615119bd425385a3": "비밀이 아닌 라우팅을 구성합니다. 헤더는 쓰기 전용입니다.",
   "ab5a2a5731282a75": "사용 안 함",
+  "df0b13d74a5eae90": "Enable",
+  "119fdf3a37955ebd": "Connect an environment to manage its plugins.",
+  "051706647cb4cf1c": "Desktop plugins",
   "6a2ffa44596f88ca": "개인",
   "ec1861cb511607a6": "ChatGPT 계정 추가",
   "2586a4f199e1b2ab": "각 계정에는 자체 Codex 인스턴스와 로그인이 있습니다. 로그인 페이지에서 다른 계정을 선택하세요.",
@@ -15122,7 +15183,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -17467,6 +17536,83 @@
   "60e3ffec40c4e36a": "설치 다시 시도",
   "d0fc32ed0bc10add": "관리형 런타임 설치",
   "b262e505f1757e67": [["name"], " 설치"],
+  "60b330d6c0b5f65c": "Plugins",
+  "92ef720987bc2a06": "Search plugins",
+  "074fd8a2d675ee08": "Search plugins...",
+  "c18e65d15cb9926e": "Plugin library",
+  "bec53e134f4869f0": "Review access",
+  "cfe723880d667d71": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Version ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "e398e4f5da6b8d8c": "View source",
+  "02d6b7a50c4eb767": "On this desktop",
+  "70f059274a2b10dc": "Loading desktop plugins...",
+  "08049b7a0b538d32": "No desktop plugins installed.",
+  "7a79e656d047964f": "Runs on this computer, independently of connected environments.",
+  "ad37779ce91e08d7": "Local development is approved on this device, including future edits.",
+  "5044d7d2cbc3eafd": "This version is approved on this device.",
+  "912d0448c5fd3b18": "Approval applies only to this device.",
+  "dcaf571eae2fc043": "Approved web code has full client privileges: it can read conversations and stored credentials, act on any connected environment, and use the desktop bridge.",
+  "a7f048e8472cb5c4": "Package details",
+  "bcc59dc904642296": [
+    "Environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ac2db901012f2efe": "Environment: Unavailable",
+  "e18294fc34304f26": [
+    "SHA-256: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "f3752d6eb4e24e77": "SHA-256: Waiting for a content hash",
+  "7f20a0379cf4d74d": [
+    "Trusting local development allows future edits in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to run automatically on this device."
+  ],
+  "030a2da7496bfce3": "Trust this version",
+  "f538f9746de77085": "Trust local development",
+  "e9459149a38c95c1": "Revoke trust",
+  "e81bc24b5d85b21e": [
+    "Reviewed by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "2cc8f8b2f73d0bd0": "Installs disabled. Enable it when you're ready.",
+  "5c174688fdb31c00": "Installed",
+  "294a64da18f11c1c": "Installing...",
+  "b848773fd942cc02": "Install",
+  "ebf33274ee2bbd52": "Plugins",
+  "3a8be1890efdcada": "Add local plugin",
+  "45295a2a46ca77fd": "Add a local plugin",
+  "2823d4b66778dbf7": "Place a plugin directory with plugin.json in this environment's userdata/plugins folder, then refresh this page.",
+  "d283e1344f2ea2c5": "Enable it here and review access on each device. Local development approval lets saved edits reload automatically.",
   "d7e47f109b65f645": "다운로드한 런타임 제거",
   "38ba1e4df20cf7d1": "아래의 사용자 지정 바이너리 경로를 사용합니다. 설치 후에도 해당 경로가 유지됩니다.",
   "562e6d8722eaec1e": "자동 설치를 사용할 수 없습니다. 바이너리 경로를 설정하거나 다른 환경을 사용하세요.",
@@ -19606,6 +19752,26 @@
   ],
   "3d5a80b3632103bb": "에디터용 커뮤니티 색 테마입니다.",
   "f02a82691ebf5309": [["name"], "의 소스 보기"],
+  "145c2e2bfee002e4": ["Review access for ", ["name"]],
+  "c208fde5e4604579": ["Details for ", ["name"]],
+  "47c4c29bff649d94": "Desktop plugins",
+  "c0ae9926e93d3f2d": "Desktop",
+  "e5bf2a555997c330": "Error",
+  "298e25fbdab418a6": "Enabled",
+  "c2672f5936690d87": "Disabled",
+  "12a42b249f00cfc3": ["Reload desktop ", ["name"]],
+  "62c3cde70802bac4": ["Enable desktop ", ["name"]],
+  "aa4d7a03e616cf05": "The environment could not update this plugin.",
+  "76f2ad35b731ccc0": "Needs approval",
+  "6e25c2cf273ea796": "Loading",
+  "8ab54cc1787d741e": "Built-in",
+  "ba994e8b3e5d8422": "Reviewed",
+  "686929b6f9977ead": "Local",
+  "799e2d7b3b0ac0fd": "Enable this plugin before approving its compiled version.",
+  "9830a8096f21ea4a": ["Trust this version of ", ["name"], " on this device"],
+  "8e3964f630778295": ["Trust local development of ", ["name"], " on this device"],
+  "1ad20615dbc5941a": ["Revoke trust for ", ["name"], " on this device"],
+  "695727c791f9f908": ["Reload ", ["name"]],
   "7db56829d11fb697": [["name"], " 업데이트 중"],
   "1edeca56924fd717": [["name"], " 설치 중"],
   "ea5bf68561e439e3": "업데이트 중...",
@@ -20013,6 +20179,14 @@
   ],
   "625f25278bc683ba": "선택한 환경(사용할 수 없음)",
   "e69e34d4f44d4136": "기본 제공",
+  "c1ba27d650cb3141": "Reviewed plugins for this environment. Install, then enable when you're ready.",
+  "0fceafde5534f56f": "Loading plugins...",
+  "3933dcaee846fc9d": "No matching plugins. Try another search.",
+  "bf377f27f5372a83": "No reviewed plugins available yet.",
+  "d8f9cc267ce505bc": "Connect to an environment with plugin support.",
+  "9b8d008925334ed3": "No plugins installed yet.",
+  "2d4008edcc90a758": "Connect or update this environment to manage plugins.",
+  "6128f5900ed0b589": "Choose an environment to manage its plugins.",
   "cddc988a3dec56bf": "기준 브랜치가 추적하는 원격 브랜치의 최신 커밋을 사용하며, 이름이 달라도 마찬가지입니다. 그렇지 않으면 origin의 같은 이름 브랜치를 사용합니다. 해당 원격 브랜치가 없으면 로컬 브랜치를 사용합니다.",
   "16c4d5f3c37666d0": "새 워크트리를 원격에서 시작 기본값으로 재설정",
   "d013fecdabd3c75f": "기본적으로 새 워크트리를 원격에서 시작",
@@ -20168,6 +20342,7 @@
   "b35682794f0edef1": "연결",
   "b9ffed6cd6a28aed": [["label"], " 계정 및 토큰"],
   "867dca6444e71536": [["label"], " 자격 증명"],
+  "e06015d16fafa6ba": "extensions local registry hot reload enable disable",
   "02c2801b9dccd002": "모든 로컬 파일 커밋하지 않은 변경 사항 편집된 추적 파일 무시된 env 빌드 출력 정리",
   "12c1de79bb31a6e0": "저장 공간 정리 지금 실행 결과 보고서 제거됨 유지됨 실패",
   "97338960aeefa5d8": "워크트리 정리",
@@ -22390,8 +22565,24 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22406,8 +22597,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22481,8 +22688,21 @@
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
-    { "i": 1, "v": "v" }
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "을(를) 통한 "
+      ]
+    },
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -22505,11 +22725,21 @@
     " 소유자 설정을 따릅니다."
   ],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "기본값(",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "기본값",
   "9074ac3bf0bf490a": [
     "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     "은(는) 기본 계정을 사용합니다."
   ],
   "4e1b110c75783939": "재정의 해제",

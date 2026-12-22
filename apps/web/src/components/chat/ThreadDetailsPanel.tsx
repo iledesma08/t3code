@@ -1,3 +1,4 @@
+import { definePluginFeature } from "~/plugins/features";
 import type {
   EditorId,
   EnvironmentId,
@@ -16,10 +17,12 @@ import { type EnvMode, type EnvironmentOption } from "../BranchToolbar.logic";
 import { BranchToolbar } from "../BranchToolbar";
 import GitActionsControl from "../GitActionsControl";
 import ProjectScriptsControl, { type ProjectScriptActionResult } from "../ProjectScriptsControl";
-import { T } from "gt-react";
+import { T, useGT } from "gt-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
+import { ThreadDetailsOpenInSlot } from "./ThreadDetailsOpenInSlot";
+import { buildThreadDetailsOpenInProps } from "./threadDetailsOpenInModel";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
@@ -113,9 +116,10 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
   }).pipe(Atom.withLabel(`web-scratch-workspace-root:${environmentId}`)),
 );
 
-export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
+function BuiltinThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
+  const gt = useGT();
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const t3File = useT3ProjectFileState(
     props.environmentId,
@@ -245,17 +249,26 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             />
           ) : null,
           openIn: show.openIn ? (
-            <OpenInPicker
-              openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
-                props.keybindings,
-                "editor.openFavorite",
-              )}
-              environmentId={props.environmentId}
-              availableEditors={props.availableEditors}
-              openInCwd={props.gitCwd}
-              enableShortcut={props.openInShortcutEnabled}
-              displayMode="panel"
-            />
+            <>
+              <OpenInPicker
+                openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
+                  props.keybindings,
+                  "editor.openFavorite",
+                )}
+                environmentId={props.environmentId}
+                availableEditors={props.availableEditors}
+                openInCwd={props.gitCwd}
+                enableShortcut={props.openInShortcutEnabled}
+                displayMode="panel"
+              />
+              <ThreadDetailsOpenInSlot
+                {...buildThreadDetailsOpenInProps({
+                  environmentId: props.environmentId,
+                  identity: project?.repositoryIdentity,
+                  label: (providerName) => gt`Open in ${{ editor: providerName }}`,
+                })}
+              />
+            </>
           ) : null,
           scripts:
             show.scripts && props.activeProjectScripts ? (
@@ -407,3 +420,5 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     </ThreadDetailsCard>
   );
 }
+
+export const ThreadDetailsPanel = definePluginFeature("chat.details", BuiltinThreadDetailsPanel);

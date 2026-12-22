@@ -9229,7 +9229,11 @@
           [
             "term",
             "select",
-            { "cr": "запроса на изменение", "mr": "мерж-реквеста", "other": "пул-реквеста" }
+            {
+              "cr": "запроса на изменение",
+              "mr": "мерж-реквеста",
+              "other": "пул-реквеста"
+            }
           ]
         ],
         "many": [
@@ -9238,7 +9242,11 @@
           [
             "term",
             "select",
-            { "cr": "запросов на изменение", "mr": "мерж-реквестов", "other": "пул-реквестов" }
+            {
+              "cr": "запросов на изменение",
+              "mr": "мерж-реквестов",
+              "other": "пул-реквестов"
+            }
           ]
         ],
         "one": [
@@ -9247,7 +9255,11 @@
           [
             "term",
             "select",
-            { "cr": "запрос на изменение", "mr": "мерж-реквест", "other": "пул-реквест" }
+            {
+              "cr": "запрос на изменение",
+              "mr": "мерж-реквест",
+              "other": "пул-реквест"
+            }
           ]
         ],
         "other": [
@@ -9256,7 +9268,11 @@
           [
             "term",
             "select",
-            { "cr": "запроса на изменение", "mr": "мерж-реквеста", "other": "пул-реквеста" }
+            {
+              "cr": "запроса на изменение",
+              "mr": "мерж-реквеста",
+              "other": "пул-реквеста"
+            }
           ]
         ]
       }
@@ -10001,6 +10017,24 @@
   "3c508acf751e65ff": "Записанное содержимое после",
   "d3d4906c67de01ee": "Проводник",
   "3a046338454e5d36": "Файлы",
+  "8f8fa7d3966880a6": "Plugin recovery",
+  "ac7a5d23a68ceeb0": "Close plugin recovery",
+  "6077c48cc8645782": "Recovery environment",
+  "443a3907cc8294b4": [
+    ["id"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " loaded interface contribution"],
+        "other": [["count"], " loaded interface contributions"]
+      }
+    ]
+  ],
+  "75fb45be9795d1e4": "Plugin recovery",
+  "cc5d2f5ce8ee576e": "Environment",
+  "575b4e34f4576b23": "Updating...",
   "76711c22a3f59fcb": "API буфера обмена недоступен при копировании отчёта об ошибке.",
   "7a679c7892b828b7": "Не удалось скопировать отчёт об ошибке в буфер обмена.",
   "207c38a9d85f6d9a": "Непредвиденная ошибка маршрутизатора.",
@@ -10050,6 +10084,7 @@
     },
     ", чтобы изменить его настройки."
   ],
+  "dd9f632baf9ab1fc": "Connect an environment to open this extension.",
   "886648d451e3a22e": "Предпросмотр только в десктопе",
   "5941315e5a7107f4": "Откройте T3 Code в десктопном приложении, чтобы использовать встроенный предпросмотр.",
   "ea57f4b5a0a6b25f": [
@@ -11154,6 +11189,8 @@
   "5a0125dd9241cdec": "Загрузка…",
   "292cccd1075abd6e": "У провайдера нет записи о том, каких субагентов запустил этот вызов.",
   "893bb44a7b9c9094": "Обновить",
+  "daf4eddcd016be63": "This plugin screen is unavailable.",
+  "a3c22cc1812a6d1f": "Enable the plugin to open this screen.",
   "9c1ae7fa9c9b2d0d": "Более ранние шаги не показаны.",
   "19074843c7d134dc": "Расшифровки пока нет.",
   "fa0f26ad5ff3153c": "Открыть",
@@ -14686,7 +14723,17 @@
   "ec4bf0bce12d6b9c": "Привязка...",
   "3e42814d5a07cf27": "Привязать",
   "2fa87a620c5db1e0": "Привязать пул-реквест",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " хочет слить в ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " хочет слить в ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Не удалось сохранить доступ для мейнтейнеров",
   "0132728080519974": [
     [
@@ -16467,7 +16514,14 @@
   "90084d8fffa782d8": "Привязан вами",
   "d7ed527e069220cf": "Создан из этого треда",
   "8f6d43742110dd63": "Привязан агентом",
-  "a3d03da7c8b9912e": ["привязан", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "привязан",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Найден в стеке",
   "edd5611a96a67013": "Скрыт",
   "3d6039f3e56f6448": "Ожидание состояния хоста",
@@ -16887,6 +16941,9 @@
   "357990deea2bcf58": "Провайдеры агентов",
   "615119bd425385a3": "Настройте несекретную маршрутизацию. Заголовки доступны только для записи.",
   "ab5a2a5731282a75": "Отключить",
+  "df0b13d74a5eae90": "Enable",
+  "119fdf3a37955ebd": "Connect an environment to manage its plugins.",
+  "051706647cb4cf1c": "Desktop plugins",
   "6a2ffa44596f88ca": "Личный",
   "ec1861cb511607a6": "Добавить аккаунт ChatGPT",
   "2586a4f199e1b2ab": "У каждого аккаунта свой экземпляр Codex и свой вход. Выберите другой аккаунт на странице входа.",
@@ -17202,7 +17259,12 @@
     [
       "count",
       "plural",
-      { "few": "секунды", "many": "секунд", "one": "секунда", "other": "секунды" }
+      {
+        "few": "секунды",
+        "many": "секунд",
+        "one": "секунда",
+        "other": "секунды"
+      }
     ]
   ],
   "ec045fc4902f8611": "Интервал проверки провайдеров",
@@ -19723,6 +19785,83 @@
   "60e3ffec40c4e36a": "Повторить установку",
   "d0fc32ed0bc10add": "Установить управляемую среду выполнения",
   "b262e505f1757e67": ["Установить ", ["name"]],
+  "60b330d6c0b5f65c": "Plugins",
+  "92ef720987bc2a06": "Search plugins",
+  "074fd8a2d675ee08": "Search plugins...",
+  "c18e65d15cb9926e": "Plugin library",
+  "bec53e134f4869f0": "Review access",
+  "cfe723880d667d71": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Version ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "e398e4f5da6b8d8c": "View source",
+  "02d6b7a50c4eb767": "On this desktop",
+  "70f059274a2b10dc": "Loading desktop plugins...",
+  "08049b7a0b538d32": "No desktop plugins installed.",
+  "7a79e656d047964f": "Runs on this computer, independently of connected environments.",
+  "ad37779ce91e08d7": "Local development is approved on this device, including future edits.",
+  "5044d7d2cbc3eafd": "This version is approved on this device.",
+  "912d0448c5fd3b18": "Approval applies only to this device.",
+  "dcaf571eae2fc043": "Approved web code has full client privileges: it can read conversations and stored credentials, act on any connected environment, and use the desktop bridge.",
+  "a7f048e8472cb5c4": "Package details",
+  "bcc59dc904642296": [
+    "Environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ac2db901012f2efe": "Environment: Unavailable",
+  "e18294fc34304f26": [
+    "SHA-256: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "f3752d6eb4e24e77": "SHA-256: Waiting for a content hash",
+  "7f20a0379cf4d74d": [
+    "Trusting local development allows future edits in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to run automatically on this device."
+  ],
+  "030a2da7496bfce3": "Trust this version",
+  "f538f9746de77085": "Trust local development",
+  "e9459149a38c95c1": "Revoke trust",
+  "e81bc24b5d85b21e": [
+    "Reviewed by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "2cc8f8b2f73d0bd0": "Installs disabled. Enable it when you're ready.",
+  "5c174688fdb31c00": "Installed",
+  "294a64da18f11c1c": "Installing...",
+  "b848773fd942cc02": "Install",
+  "ebf33274ee2bbd52": "Plugins",
+  "3a8be1890efdcada": "Add local plugin",
+  "45295a2a46ca77fd": "Add a local plugin",
+  "2823d4b66778dbf7": "Place a plugin directory with plugin.json in this environment's userdata/plugins folder, then refresh this page.",
+  "d283e1344f2ea2c5": "Enable it here and review access on each device. Local development approval lets saved edits reload automatically.",
   "d7e47f109b65f645": "Удалить загруженную среду выполнения",
   "38ba1e4df20cf7d1": "Используется свой путь к бинарному файлу ниже. Установка сохраняет этот путь.",
   "562e6d8722eaec1e": "Автоматическая установка недоступна. Укажите путь к бинарному файлу или используйте другое окружение.",
@@ -22006,6 +22145,26 @@
   ],
   "3d5a80b3632103bb": "Цветовая тема редактора от сообщества.",
   "f02a82691ebf5309": ["Исходный код ", ["name"]],
+  "145c2e2bfee002e4": ["Review access for ", ["name"]],
+  "c208fde5e4604579": ["Details for ", ["name"]],
+  "47c4c29bff649d94": "Desktop plugins",
+  "c0ae9926e93d3f2d": "Desktop",
+  "e5bf2a555997c330": "Error",
+  "298e25fbdab418a6": "Enabled",
+  "c2672f5936690d87": "Disabled",
+  "12a42b249f00cfc3": ["Reload desktop ", ["name"]],
+  "62c3cde70802bac4": ["Enable desktop ", ["name"]],
+  "aa4d7a03e616cf05": "The environment could not update this plugin.",
+  "76f2ad35b731ccc0": "Needs approval",
+  "6e25c2cf273ea796": "Loading",
+  "8ab54cc1787d741e": "Built-in",
+  "ba994e8b3e5d8422": "Reviewed",
+  "686929b6f9977ead": "Local",
+  "799e2d7b3b0ac0fd": "Enable this plugin before approving its compiled version.",
+  "9830a8096f21ea4a": ["Trust this version of ", ["name"], " on this device"],
+  "8e3964f630778295": ["Trust local development of ", ["name"], " on this device"],
+  "1ad20615dbc5941a": ["Revoke trust for ", ["name"], " on this device"],
+  "695727c791f9f908": ["Reload ", ["name"]],
   "7db56829d11fb697": ["Обновление ", ["name"]],
   "1edeca56924fd717": ["Установка ", ["name"]],
   "ea5bf68561e439e3": "Обновление...",
@@ -22426,6 +22585,14 @@
   ],
   "625f25278bc683ba": "Выбранное окружение (недоступно)",
   "e69e34d4f44d4136": "Встроенные",
+  "c1ba27d650cb3141": "Reviewed plugins for this environment. Install, then enable when you're ready.",
+  "0fceafde5534f56f": "Loading plugins...",
+  "3933dcaee846fc9d": "No matching plugins. Try another search.",
+  "bf377f27f5372a83": "No reviewed plugins available yet.",
+  "d8f9cc267ce505bc": "Connect to an environment with plugin support.",
+  "9b8d008925334ed3": "No plugins installed yet.",
+  "2d4008edcc90a758": "Connect or update this environment to manage plugins.",
+  "6128f5900ed0b589": "Choose an environment to manage its plugins.",
   "cddc988a3dec56bf": "Использует последний коммит удалённой ветки, которую отслеживает базовая ветка, даже если её имя отличается. Иначе использует одноимённую ветку на origin. Если удалённой ветки нет, используется локальная.",
   "16c4d5f3c37666d0": "Сбросить «Начинать с удалённой ветки» к значению по умолчанию",
   "d013fecdabd3c75f": "По умолчанию начинать новые рабочие деревья с удалённой ветки",
@@ -22587,6 +22754,7 @@
   "b35682794f0edef1": "Подключения",
   "b9ffed6cd6a28aed": ["Аккаунты и токен ", ["label"]],
   "867dca6444e71536": ["Учётные данные ", ["label"]],
+  "e06015d16fafa6ba": "extensions local registry hot reload enable disable",
   "02c2801b9dccd002": "любые локальные файлы незакоммиченные изменения изменённые отслеживаемые файлы игнорируемые env сборка вывод очистка",
   "12c1de79bb31a6e0": "хранилище очистка запустить сейчас результаты отчёт удалено сохранено ошибка",
   "97338960aeefa5d8": "Очистка рабочих деревьев",
@@ -25279,8 +25447,21 @@
   "a0a40e4f3b7652dd": [["label"], ": записи"],
   "6bfbb7478e35f0f6": "словарь",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" через ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " через ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Не удалось вставить инструкции навыка. Выберите полный локальный файл навыка, доступный для чтения.",
   "c626556267b04869": "Продиктованный текст не отправлен. Сохраните ключи из исходного черновика в защищённом виде или удалите их и повторите отправку.",
@@ -25304,11 +25485,21 @@
     " в настройках контроля версий."
   ],
   "a21254b9f28477f8": ["Аккаунт ", ["label"], " для ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["По умолчанию (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "По умолчанию (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "По умолчанию",
   "9074ac3bf0bf490a": [
     "Этот вход больше не активен, поэтому ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " использует аккаунт по умолчанию."
   ],
   "4e1b110c75783939": "Сбросить переопределение",

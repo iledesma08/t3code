@@ -273,6 +273,8 @@ import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectBar } from "./sidebar/SidebarProjectBar";
+import { SidebarProjectBarSlot } from "./sidebar/SidebarProjectBarSlot";
+import { buildSidebarProjectBarProps } from "./sidebar/sidebarProjectBarModel";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -304,6 +306,7 @@ import {
   SidebarSectionHeader,
   SidebarSectionPlaceholder,
 } from "./sidebar/SidebarListMarkers";
+import { definePluginFeature, useHasEnvironmentPluginContribution } from "~/plugins/features";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
@@ -1021,9 +1024,37 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
-export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+function ActiveProjectBar(
+  input: Omit<
+    Parameters<typeof buildSidebarProjectBarProps>[0],
+    "localLastVisitedAtById" | "now" | "gt" | "snoozedLabel" | "labels"
+  >,
+) {
+  const localLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
+  const clock = useSnoozeWakeClock(input.threads);
+  const gt = useGT();
+  return (
+    <SidebarProjectBarSlot
+      {...buildSidebarProjectBarProps({
+        ...input,
+        localLastVisitedAtById,
+        now: new Date(clock).toISOString(),
+        gt,
+        snoozedLabel: gt({ context: "sidebar section" })`Snoozed`,
+        labels: {
+          projects: gt`Projects`,
+          allProjects: gt`All projects`,
+          addProject: gt`Add project`,
+        },
+      })}
+    />
+  );
+}
+
+export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
+  const hasProjectBar = useHasEnvironmentPluginContribution("sidebar.project-bar");
   const excludedIds = useUiStateStore((store) => store.sidebarExcludedEnvironmentIds);
   const excludedEnvironmentIds = new Set(excludedIds);
   const {
@@ -3811,6 +3842,27 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onOpenAddProject={openAddProjectCommandPalette}
               onFocus={() => setSearchFocused(false)}
             />
+            {hasProjectBar ? (
+              <ActiveProjectBar
+                scopeGroups={scopeGroups}
+                threads={listedThreads}
+                delegatedUnderParent={delegatedUnderParent}
+                projectScopeKeys={projectScopeKeys}
+                onSelectProject={(key, options) => {
+                  if (key === null) setProjectScopeKeys([]);
+                  else if (options?.shiftKey) toggleProjectScopeKey(key);
+                  else
+                    setProjectScopeKeys(
+                      projectScopeKeys.length === 1 && projectScopeKeys[0] === key ? [] : [key],
+                    );
+                }}
+                onOpenProjectSettings={(key) => {
+                  const group = scopeGroups.find((item) => item.projectKey === key);
+                  if (group) openProjectSettings(group);
+                }}
+                onOpenAddProject={openAddProjectCommandPalette}
+              />
+            ) : null}
           </SidebarGroup>
         }
       >
@@ -4517,3 +4569,5 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     </SidebarFolderDrop>
   );
 }
+
+export default definePluginFeature("sidebar.thread", BuiltinSidebar);

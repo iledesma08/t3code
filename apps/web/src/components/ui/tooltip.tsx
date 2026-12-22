@@ -10,6 +10,20 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
+import { definePluginComponent } from "~/plugins/features";
+
+const Tooltip = definePluginComponent(
+  "component:components/ui/tooltip/Tooltip",
+  PluginOriginalTooltip,
+);
+const TooltipTrigger = definePluginComponent(
+  "component:components/ui/tooltip/TooltipTrigger",
+  PluginOriginalTooltipTrigger,
+);
+const TooltipPopup = definePluginComponent(
+  "component:components/ui/tooltip/TooltipPopup",
+  PluginOriginalTooltipPopup,
+);
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
 import { usePortalContainer } from "./portal-container";
 
@@ -71,7 +85,7 @@ function TooltipScrollDismissArea({
   );
 }
 
-function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
+function PluginOriginalTooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
   const tracker = useTooltipScrollTracker();
   const localActionsRef = useRef<TooltipPrimitive.Root.Actions | null>(null);
   const actionsRef = props.actionsRef ?? localActionsRef;
@@ -93,7 +107,7 @@ function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
   );
 }
 
-function TooltipTrigger(props: TooltipPrimitive.Trigger.Props) {
+function PluginOriginalTooltipTrigger(props: TooltipPrimitive.Trigger.Props) {
   const tracker = useTooltipScrollTracker();
   const actionsRef = use(TooltipHoverContext);
   if (!tracker || !actionsRef) {
@@ -150,7 +164,7 @@ function TooltipPath({ children }: { children: string }) {
   );
 }
 
-function TooltipPopup({
+function PluginOriginalTooltipPopup({
   className,
   align = "center",
   collisionAvoidance,

@@ -1,0 +1,10 @@
+{
+  "id": "local.open-in-github",
+  "apiVersion": 1,
+  "name": "Open in GitHub",
+  "version": "1.0.0",
+  "description": "Adds an Open in GitHub row under Open in editor in the thread details panel.",
+  "sourceUrl": "https://github.com/iledesma08/t3code",
+  "permissions": ["ui"],
+  "entries": { "web": "web.tsx" }
+}

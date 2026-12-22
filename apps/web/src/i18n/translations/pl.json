@@ -9300,7 +9300,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9309,7 +9313,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9318,7 +9326,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9327,7 +9339,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -10086,6 +10102,24 @@
   "3c508acf751e65ff": "Zarejestrowana treść po",
   "d3d4906c67de01ee": "Eksplorator plików",
   "3a046338454e5d36": "Pliki",
+  "8f8fa7d3966880a6": "Plugin recovery",
+  "ac7a5d23a68ceeb0": "Close plugin recovery",
+  "6077c48cc8645782": "Recovery environment",
+  "443a3907cc8294b4": [
+    ["id"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " loaded interface contribution"],
+        "other": [["count"], " loaded interface contributions"]
+      }
+    ]
+  ],
+  "75fb45be9795d1e4": "Plugin recovery",
+  "cc5d2f5ce8ee576e": "Environment",
+  "575b4e34f4576b23": "Updating...",
   "76711c22a3f59fcb": "Clipboard API jest niedostępne podczas kopiowania raportu o błędach.",
   "7a679c7892b828b7": "Nie udało się skopiować raportu o błędach do schowka.",
   "207c38a9d85f6d9a": "Wystąpił nieoczekiwany błąd routera.",
@@ -10129,6 +10163,7 @@
     },
     " aby zmienić jego ustawienia."
   ],
+  "dd9f632baf9ab1fc": "Connect an environment to open this extension.",
   "886648d451e3a22e": "Podgląd tylko na desktopie",
   "5941315e5a7107f4": "Otwórz T3 Code w aplikacji desktopowej, aby korzystać z podglądu w aplikacji.",
   "ea57f4b5a0a6b25f": [
@@ -11229,6 +11264,8 @@
   "5a0125dd9241cdec": "Wczytywanie…",
   "292cccd1075abd6e": "Dostawca nie ma zapisu, które subagenty uruchomiło to wywołanie.",
   "893bb44a7b9c9094": "Odśwież",
+  "daf4eddcd016be63": "This plugin screen is unavailable.",
+  "a3c22cc1812a6d1f": "Enable the plugin to open this screen.",
   "9c1ae7fa9c9b2d0d": "Wcześniejsze kroki nie są widoczne.",
   "19074843c7d134dc": "Brak transkrypcji.",
   "fa0f26ad5ff3153c": "Otwórz",
@@ -14773,7 +14810,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16626,7 +16673,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17085,6 +17139,9 @@
   "357990deea2bcf58": "Dostawcy agentów",
   "615119bd425385a3": "Skonfiguruj routing bez sekretów. Nagłówki są tylko do zapisu.",
   "ab5a2a5731282a75": "Wyłącz",
+  "df0b13d74a5eae90": "Enable",
+  "119fdf3a37955ebd": "Connect an environment to manage its plugins.",
+  "051706647cb4cf1c": "Desktop plugins",
   "6a2ffa44596f88ca": "Osobiste",
   "ec1861cb511607a6": "Dodaj konto ChatGPT",
   "2586a4f199e1b2ab": "Każde konto ma własną instancję Codex i własne logowanie. Wybierz inne konto na stronie logowania.",
@@ -17405,7 +17462,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -19909,6 +19971,83 @@
   "60e3ffec40c4e36a": "Ponów instalację",
   "d0fc32ed0bc10add": "Zainstaluj zarządzane środowisko uruchomieniowe",
   "b262e505f1757e67": ["Zainstaluj ", ["name"]],
+  "60b330d6c0b5f65c": "Plugins",
+  "92ef720987bc2a06": "Search plugins",
+  "074fd8a2d675ee08": "Search plugins...",
+  "c18e65d15cb9926e": "Plugin library",
+  "bec53e134f4869f0": "Review access",
+  "cfe723880d667d71": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Version ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "e398e4f5da6b8d8c": "View source",
+  "02d6b7a50c4eb767": "On this desktop",
+  "70f059274a2b10dc": "Loading desktop plugins...",
+  "08049b7a0b538d32": "No desktop plugins installed.",
+  "7a79e656d047964f": "Runs on this computer, independently of connected environments.",
+  "ad37779ce91e08d7": "Local development is approved on this device, including future edits.",
+  "5044d7d2cbc3eafd": "This version is approved on this device.",
+  "912d0448c5fd3b18": "Approval applies only to this device.",
+  "dcaf571eae2fc043": "Approved web code has full client privileges: it can read conversations and stored credentials, act on any connected environment, and use the desktop bridge.",
+  "a7f048e8472cb5c4": "Package details",
+  "bcc59dc904642296": [
+    "Environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ac2db901012f2efe": "Environment: Unavailable",
+  "e18294fc34304f26": [
+    "SHA-256: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "f3752d6eb4e24e77": "SHA-256: Waiting for a content hash",
+  "7f20a0379cf4d74d": [
+    "Trusting local development allows future edits in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to run automatically on this device."
+  ],
+  "030a2da7496bfce3": "Trust this version",
+  "f538f9746de77085": "Trust local development",
+  "e9459149a38c95c1": "Revoke trust",
+  "e81bc24b5d85b21e": [
+    "Reviewed by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "2cc8f8b2f73d0bd0": "Installs disabled. Enable it when you're ready.",
+  "5c174688fdb31c00": "Installed",
+  "294a64da18f11c1c": "Installing...",
+  "b848773fd942cc02": "Install",
+  "ebf33274ee2bbd52": "Plugins",
+  "3a8be1890efdcada": "Add local plugin",
+  "45295a2a46ca77fd": "Add a local plugin",
+  "2823d4b66778dbf7": "Place a plugin directory with plugin.json in this environment's userdata/plugins folder, then refresh this page.",
+  "d283e1344f2ea2c5": "Enable it here and review access on each device. Local development approval lets saved edits reload automatically.",
   "d7e47f109b65f645": "Usuń pobrane środowisko uruchomieniowe",
   "38ba1e4df20cf7d1": "Używa niestandardowej ścieżki pliku binarnego poniżej. Instalacja zachowuje tę ścieżkę.",
   "562e6d8722eaec1e": "Instalacja automatyczna jest niedostępna. Ustaw ścieżkę pliku binarnego albo użyj innego środowiska.",
@@ -22187,6 +22326,26 @@
   ],
   "3d5a80b3632103bb": "Motyw kolorów od społeczności dla Twojego edytora.",
   "f02a82691ebf5309": ["Zobacz źródło ", ["name"]],
+  "145c2e2bfee002e4": ["Review access for ", ["name"]],
+  "c208fde5e4604579": ["Details for ", ["name"]],
+  "47c4c29bff649d94": "Desktop plugins",
+  "c0ae9926e93d3f2d": "Desktop",
+  "e5bf2a555997c330": "Error",
+  "298e25fbdab418a6": "Enabled",
+  "c2672f5936690d87": "Disabled",
+  "12a42b249f00cfc3": ["Reload desktop ", ["name"]],
+  "62c3cde70802bac4": ["Enable desktop ", ["name"]],
+  "aa4d7a03e616cf05": "The environment could not update this plugin.",
+  "76f2ad35b731ccc0": "Needs approval",
+  "6e25c2cf273ea796": "Loading",
+  "8ab54cc1787d741e": "Built-in",
+  "ba994e8b3e5d8422": "Reviewed",
+  "686929b6f9977ead": "Local",
+  "799e2d7b3b0ac0fd": "Enable this plugin before approving its compiled version.",
+  "9830a8096f21ea4a": ["Trust this version of ", ["name"], " on this device"],
+  "8e3964f630778295": ["Trust local development of ", ["name"], " on this device"],
+  "1ad20615dbc5941a": ["Revoke trust for ", ["name"], " on this device"],
+  "695727c791f9f908": ["Reload ", ["name"]],
   "7db56829d11fb697": ["Aktualizowanie ", ["name"]],
   "1edeca56924fd717": ["Instalowanie ", ["name"]],
   "ea5bf68561e439e3": "Aktualizowanie...",
@@ -22599,6 +22758,14 @@
   ],
   "625f25278bc683ba": "Wybrane środowisko (niedostępne)",
   "e69e34d4f44d4136": "Wbudowane",
+  "c1ba27d650cb3141": "Reviewed plugins for this environment. Install, then enable when you're ready.",
+  "0fceafde5534f56f": "Loading plugins...",
+  "3933dcaee846fc9d": "No matching plugins. Try another search.",
+  "bf377f27f5372a83": "No reviewed plugins available yet.",
+  "d8f9cc267ce505bc": "Connect to an environment with plugin support.",
+  "9b8d008925334ed3": "No plugins installed yet.",
+  "2d4008edcc90a758": "Connect or update this environment to manage plugins.",
+  "6128f5900ed0b589": "Choose an environment to manage its plugins.",
   "cddc988a3dec56bf": "Używa najnowszego commita gałęzi zdalnej śledzonej przez gałąź bazową, nawet gdy jej nazwa się różni. W przeciwnym razie używa gałęzi o tej samej nazwie na origin. Jeśli takiej gałęzi zdalnej nie ma, używa Twojej gałęzi lokalnej.",
   "16c4d5f3c37666d0": "Zresetuj początek nowych worktree od zdalnego repo do domyślnego",
   "d013fecdabd3c75f": "Domyślnie zaczynaj nowe worktree od zdalnego repo",
@@ -22766,6 +22933,7 @@
   "b35682794f0edef1": "Połączenia",
   "b9ffed6cd6a28aed": ["Konta i token ", ["label"]],
   "867dca6444e71536": ["Dane logowania ", ["label"]],
+  "e06015d16fafa6ba": "extensions local registry hot reload enable disable",
   "02c2801b9dccd002": "każde lokalne pliki niezacommitowane zmiany edytowane pliki śledzone pliki ignorowane środowisko wyniki kompilacji czyszczenie",
   "12c1de79bb31a6e0": "czyszczenie dysku uruchom teraz wyniki raport usunięte zachowane nieudane",
   "97338960aeefa5d8": "Czyszczenie worktree",
@@ -25439,8 +25607,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25464,11 +25645,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

@@ -8621,6 +8621,24 @@
   "3c508acf751e65ff": "記録された変更後の内容",
   "d3d4906c67de01ee": "エクスプローラー",
   "3a046338454e5d36": "ファイル",
+  "8f8fa7d3966880a6": "Plugin recovery",
+  "ac7a5d23a68ceeb0": "Close plugin recovery",
+  "6077c48cc8645782": "Recovery environment",
+  "443a3907cc8294b4": [
+    ["id"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " loaded interface contribution"],
+        "other": [["count"], " loaded interface contributions"]
+      }
+    ]
+  ],
+  "75fb45be9795d1e4": "Plugin recovery",
+  "cc5d2f5ce8ee576e": "Environment",
+  "575b4e34f4576b23": "Updating...",
   "76711c22a3f59fcb": "エラーレポートをコピーする際にクリップボード API を利用できませんでした。",
   "7a679c7892b828b7": "エラーレポートをクリップボードにコピーできませんでした。",
   "207c38a9d85f6d9a": "予期しないルーターエラーが発生しました。",
@@ -8667,6 +8685,7 @@
     },
     " に再接続してください。"
   ],
+  "dd9f632baf9ab1fc": "Connect an environment to open this extension.",
   "886648d451e3a22e": "プレビューはデスクトップ専用です",
   "5941315e5a7107f4": "アプリ内プレビューを使うには、デスクトップアプリで T3 Code を開いてください。",
   "ea57f4b5a0a6b25f": [
@@ -9719,6 +9738,8 @@
   "5a0125dd9241cdec": "読み込んでいます…",
   "292cccd1075abd6e": "この呼び出しで開始されたサブエージェントの記録がプロバイダーにありません。",
   "893bb44a7b9c9094": "更新",
+  "daf4eddcd016be63": "This plugin screen is unavailable.",
+  "a3c22cc1812a6d1f": "Enable the plugin to open this screen.",
   "9c1ae7fa9c9b2d0d": "以前のステップは表示されていません。",
   "19074843c7d134dc": "トランスクリプトはまだありません。",
   "fa0f26ad5ff3153c": "開く",
@@ -13060,9 +13081,15 @@
   "3e42814d5a07cf27": "リンク",
   "2fa87a620c5db1e0": "プルリクエストをリンク",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " が ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " へのマージを希望しています"
   ],
   "0c29d9cc83d6b7a4": "メンテナーのアクセス設定を保存できませんでした",
@@ -14523,7 +14550,14 @@
   "90084d8fffa782d8": "あなたがリンク",
   "d7ed527e069220cf": "このスレッドから作成",
   "8f6d43742110dd63": "エージェントがリンク",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "にリンク"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "にリンク"
+  ],
   "3b86a20ad2f01d95": "スタックで検出",
   "edd5611a96a67013": "除外済み",
   "3d6039f3e56f6448": "ホストの状態を待っています",
@@ -14555,8 +14589,24 @@
   "4b45e056cfaefaf6": "スレッドから除外",
   "5f029a6440de2840": "リンクされた項目を利用できません",
   "f4c3f09d10b451b3": "スレッドの環境を利用できません。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], " 件リンク済み"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 件オープン"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件リンク済み"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件オープン"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "監視中: チェックの完了、コメントの追加、ブランチの競合が発生するとエージェントが起動します",
   "15a560968264b0ed": "開く",
   "a4e0e1e0bad3dcd8": "リンクされたプルリクエストはありません",
@@ -14896,6 +14946,9 @@
   "357990deea2bcf58": "エージェントのプロバイダー",
   "615119bd425385a3": "シークレット以外のルーティングを構成します。ヘッダーは書き込み専用です。",
   "ab5a2a5731282a75": "無効にする",
+  "df0b13d74a5eae90": "Enable",
+  "119fdf3a37955ebd": "Connect an environment to manage its plugins.",
+  "051706647cb4cf1c": "Desktop plugins",
   "6a2ffa44596f88ca": "個人",
   "ec1861cb511607a6": "ChatGPT アカウントを追加",
   "2586a4f199e1b2ab": "各アカウントには専用の Codex インスタンスとサインインがあります。サインインページで別のアカウントを選択してください。",
@@ -15210,7 +15263,15 @@
   "e05df18a60c4310e": "共有ポリシー",
   "1a242d5421628927": "購読した間隔が経過した後に、バックグラウンド作業を実行してよいかを制御します。",
   "77fdf9a4e5c0285d": "リモートブランチの状態をバックグラウンドで更新します。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "プロバイダーの状態確認の間隔",
   "bae66b38e31db722": "プロバイダーの利用可否、バージョン、認証状態を更新します。モデルカタログの更新はプロバイダーの更新確認に従います。",
   "4105164e21ea3baf": "ホストの電源モニター",
@@ -17582,6 +17643,83 @@
   "60e3ffec40c4e36a": "インストールを再試行",
   "d0fc32ed0bc10add": "管理対象のランタイムをインストール",
   "b262e505f1757e67": [["name"], " をインストール"],
+  "60b330d6c0b5f65c": "Plugins",
+  "92ef720987bc2a06": "Search plugins",
+  "074fd8a2d675ee08": "Search plugins...",
+  "c18e65d15cb9926e": "Plugin library",
+  "bec53e134f4869f0": "Review access",
+  "cfe723880d667d71": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Version ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "e398e4f5da6b8d8c": "View source",
+  "02d6b7a50c4eb767": "On this desktop",
+  "70f059274a2b10dc": "Loading desktop plugins...",
+  "08049b7a0b538d32": "No desktop plugins installed.",
+  "7a79e656d047964f": "Runs on this computer, independently of connected environments.",
+  "ad37779ce91e08d7": "Local development is approved on this device, including future edits.",
+  "5044d7d2cbc3eafd": "This version is approved on this device.",
+  "912d0448c5fd3b18": "Approval applies only to this device.",
+  "dcaf571eae2fc043": "Approved web code has full client privileges: it can read conversations and stored credentials, act on any connected environment, and use the desktop bridge.",
+  "a7f048e8472cb5c4": "Package details",
+  "bcc59dc904642296": [
+    "Environment: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ac2db901012f2efe": "Environment: Unavailable",
+  "e18294fc34304f26": [
+    "SHA-256: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "f3752d6eb4e24e77": "SHA-256: Waiting for a content hash",
+  "7f20a0379cf4d74d": [
+    "Trusting local development allows future edits in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to run automatically on this device."
+  ],
+  "030a2da7496bfce3": "Trust this version",
+  "f538f9746de77085": "Trust local development",
+  "e9459149a38c95c1": "Revoke trust",
+  "e81bc24b5d85b21e": [
+    "Reviewed by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "2cc8f8b2f73d0bd0": "Installs disabled. Enable it when you're ready.",
+  "5c174688fdb31c00": "Installed",
+  "294a64da18f11c1c": "Installing...",
+  "b848773fd942cc02": "Install",
+  "ebf33274ee2bbd52": "Plugins",
+  "3a8be1890efdcada": "Add local plugin",
+  "45295a2a46ca77fd": "Add a local plugin",
+  "2823d4b66778dbf7": "Place a plugin directory with plugin.json in this environment's userdata/plugins folder, then refresh this page.",
+  "d283e1344f2ea2c5": "Enable it here and review access on each device. Local development approval lets saved edits reload automatically.",
   "d7e47f109b65f645": "ダウンロードしたランタイムを削除",
   "38ba1e4df20cf7d1": "下のカスタムのバイナリパスを使用します。インストールしてもそのパスは維持されます。",
   "562e6d8722eaec1e": "自動インストールは利用できません。バイナリパスを設定するか、別の環境を使用してください。",
@@ -19738,6 +19876,26 @@
   ],
   "3d5a80b3632103bb": "エディター用のコミュニティ製カラーテーマ。",
   "f02a82691ebf5309": [["name"], " のソースを表示"],
+  "145c2e2bfee002e4": ["Review access for ", ["name"]],
+  "c208fde5e4604579": ["Details for ", ["name"]],
+  "47c4c29bff649d94": "Desktop plugins",
+  "c0ae9926e93d3f2d": "Desktop",
+  "e5bf2a555997c330": "Error",
+  "298e25fbdab418a6": "Enabled",
+  "c2672f5936690d87": "Disabled",
+  "12a42b249f00cfc3": ["Reload desktop ", ["name"]],
+  "62c3cde70802bac4": ["Enable desktop ", ["name"]],
+  "aa4d7a03e616cf05": "The environment could not update this plugin.",
+  "76f2ad35b731ccc0": "Needs approval",
+  "6e25c2cf273ea796": "Loading",
+  "8ab54cc1787d741e": "Built-in",
+  "ba994e8b3e5d8422": "Reviewed",
+  "686929b6f9977ead": "Local",
+  "799e2d7b3b0ac0fd": "Enable this plugin before approving its compiled version.",
+  "9830a8096f21ea4a": ["Trust this version of ", ["name"], " on this device"],
+  "8e3964f630778295": ["Trust local development of ", ["name"], " on this device"],
+  "1ad20615dbc5941a": ["Revoke trust for ", ["name"], " on this device"],
+  "695727c791f9f908": ["Reload ", ["name"]],
   "7db56829d11fb697": [["name"], " を更新しています"],
   "1edeca56924fd717": [["name"], " をインストールしています"],
   "ea5bf68561e439e3": "更新しています...",
@@ -20155,6 +20313,14 @@
   ],
   "625f25278bc683ba": "選択した環境 (利用不可)",
   "e69e34d4f44d4136": "組み込み",
+  "c1ba27d650cb3141": "Reviewed plugins for this environment. Install, then enable when you're ready.",
+  "0fceafde5534f56f": "Loading plugins...",
+  "3933dcaee846fc9d": "No matching plugins. Try another search.",
+  "bf377f27f5372a83": "No reviewed plugins available yet.",
+  "d8f9cc267ce505bc": "Connect to an environment with plugin support.",
+  "9b8d008925334ed3": "No plugins installed yet.",
+  "2d4008edcc90a758": "Connect or update this environment to manage plugins.",
+  "6128f5900ed0b589": "Choose an environment to manage its plugins.",
   "cddc988a3dec56bf": "ベースブランチが追跡しているリモートブランチの最新コミットを使用します (名前が異なる場合も含む)。それ以外の場合は origin 上の同名ブランチを使用します。そのリモートブランチがない場合はローカルブランチを使用します。",
   "16c4d5f3c37666d0": "「新しいワークツリーをリモートから開始」をデフォルトにリセット",
   "d013fecdabd3c75f": "デフォルトで新しいワークツリーをリモートから開始",
@@ -20316,6 +20482,7 @@
   "b35682794f0edef1": "接続",
   "b9ffed6cd6a28aed": [["label"], " のアカウントとトークン"],
   "867dca6444e71536": [["label"], " の認証情報"],
+  "e06015d16fafa6ba": "extensions local registry hot reload enable disable",
   "02c2801b9dccd002": "すべて ローカル ファイル 未コミット 変更 編集済み 追跡 無視 env ビルド 出力 クリーンアップ any local files uncommitted",
   "12c1de79bb31a6e0": "ストレージ クリーンアップ 今すぐ実行 結果 レポート 削除 保持 失敗 storage cleanup",
   "97338960aeefa5d8": "ワークツリーのクリーンアップ",
@@ -22564,10 +22731,22 @@
   "99787fcc8906b220": "絵文字",
   "9f218771174cc38d": "モノグラム",
   "d181b3bad4079daa": [
-    ["count", "plural", { "other": [["count"], " 件の T3 フィードバックを作成しました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の T3 フィードバックを作成しました"]
+      }
+    ]
   ],
   "e7c9da1231bedb7a": [
-    ["count", "plural", { "other": [["count"], " 件の T3 フィードバックの作成を試みました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の T3 フィードバックの作成を試みました"]
+      }
+    ]
   ],
   "99d5c1ebf7b55fa5": [
     [
@@ -22584,10 +22763,22 @@
     ]
   ],
   "7691b8f075264bbf": [
-    ["count", "plural", { "other": ["T3 ツールを ", ["count"], " 回検索しました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 ツールを ", ["count"], " 回検索しました"]
+      }
+    ]
   ],
   "8da6d26f2524bdc3": [
-    ["count", "plural", { "other": ["T3 ツールの検索を ", ["count"], " 回試みました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 ツールの検索を ", ["count"], " 回試みました"]
+      }
+    ]
   ],
   "0bbbf11cb77ddc50": [
     [
@@ -22662,8 +22853,22 @@
   "a0a40e4f3b7652dd": [["label"], "の項目"],
   "6bfbb7478e35f0f6": "辞書",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" (", { "i": 3, "v": "v" }, " 経由)"] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " (",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        " 経由)"
+      ]
+    }
   ],
   "1d39176684bf17b3": "スキルの指示を挿入できませんでした。読み取り可能な完全なローカルスキルファイルを選択してください。",
   "c626556267b04869": "音声入力は送信されませんでした。元の下書きのキーを安全に保存するか削除してから、もう一度送信してください。",
@@ -22686,11 +22891,21 @@
     " オーナーの設定に従います。"
   ],
   "a21254b9f28477f8": [["repository"], " の ", ["label"], " アカウント"],
-  "ee6b90e6f14ca6b5": ["デフォルト（", { "t": "RedactedLogin", "i": 1 }, "）"],
+  "ee6b90e6f14ca6b5": [
+    "デフォルト（",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    "）"
+  ],
   "affaa9baf4210546": "デフォルト",
   "9074ac3bf0bf490a": [
     "このログインはサインインしていないため、",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " はデフォルトのアカウントを使用します。"
   ],
   "4e1b110c75783939": "上書きを解除",
