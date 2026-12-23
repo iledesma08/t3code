@@ -57,7 +57,7 @@ const SYMBOLS: Record<SidebarProjectBarStatus["kind"], Symbol> = {
   failed: "failed",
   limited: "limited",
   working: "working",
-  woke: "working",
+  woke: "pending",
   waiting: "waiting",
   done: "done",
   snoozed: "snoozed",
@@ -94,6 +94,8 @@ function SymbolGlyph({ symbol }: { symbol: Symbol }) {
         <path d="M2 2 8 8M8 2 2 8" {...line} />
       ) : symbol === "working" ? (
         <circle cx={5} cy={5} r={3} {...line} strokeWidth={1.75} />
+      ) : symbol === "limited" ? (
+        <path d="M3.25 2v6M6.75 2v6" {...line} />
       ) : symbol === "snoozed" ? (
         <path d="M8.6 6.2A4 4 0 1 1 3.8 1.4a3.3 3.3 0 0 0 4.8 4.8z" fill="currentColor" />
       ) : (
@@ -257,13 +259,13 @@ export default function activate(host: WebPluginHost) {
     const kinds = new Set(props.statuses.map((status) => status.kind));
     const highlight = kinds.has("failed")
       ? "failed"
-      : (["input", "action", "approval", "request"] as const).some((kind) => kinds.has(kind))
+      : (["input", "action", "approval", "request", "woke"] as const).some((kind) =>
+            kinds.has(kind),
+          )
         ? "attention"
         : undefined;
     const top = (["snoozed", "limited"] as const).filter((kind) => kinds.has(kind));
-    const bottom = (["waiting", "working", "done"] as const).filter(
-      (kind) => kinds.has(kind) || (kind === "working" && kinds.has("woke")),
-    );
+    const bottom = (["waiting", "working", "done"] as const).filter((kind) => kinds.has(kind));
     const ariaLabel = [props.name, statusSummary(props.statuses)].filter(Boolean).join(", ");
     const buttonProps = {
       ref: props.selected ? revealTile : undefined,
