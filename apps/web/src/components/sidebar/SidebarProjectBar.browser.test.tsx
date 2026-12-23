@@ -141,6 +141,22 @@ describe("SidebarProjectBar", () => {
     expect(all.getAttribute("data-highlight")).toBe("failed");
   });
 
+  it("glows for a thread back from snooze with nothing running", async () => {
+    const woke = {
+      snoozedAt: "2026-01-01T00:00:00.000Z",
+      snoozedUntil: "2026-01-02T00:00:00.000Z",
+    };
+    await using bar = await renderBar(
+      [group("a"), group("b")],
+      [thread("a", 0, woke), thread("b", 0, { ...STATES.working, ...woke })],
+    );
+    const tile = (name: RegExp) => bar.screen.getByRole("button", { name }).element();
+    expect(tile(/^a, /).getAttribute("data-highlight")).toBe("attention");
+    expect(tile(/^a, /).querySelector("[data-dot]")).toBeNull();
+    expect(tile(/^b, /).getAttribute("data-highlight")).toBeNull();
+    expect(tile(/^b, /).querySelector("[data-dot]")!.getAttribute("data-dot")).toBe("working");
+  });
+
   it("opens a menu with the counts and the project's actions on right click", async () => {
     const groups = [group("a"), group("b")];
     await using bar = await renderBar(groups, [thread("a", 0, STATES.done!)]);
