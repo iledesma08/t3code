@@ -85,7 +85,13 @@ const STATES: Record<string, Partial<EnvironmentThreadShell>> = {
 async function renderBar(
   scopeGroups: readonly SidebarProjectSnapshot[],
   threads: readonly EnvironmentThreadShell[],
-  actions = { newThread: vi.fn(), copyPath: vi.fn(), setPinned: vi.fn(), settings: vi.fn() },
+  actions = {
+    newThread: vi.fn(),
+    copyPath: vi.fn(),
+    setPinned: vi.fn(),
+    settings: vi.fn(),
+    move: vi.fn(),
+  },
 ) {
   const screen = await render(
     <SidebarProvider>
@@ -104,6 +110,8 @@ async function renderBar(
           onCopyPath={actions.copyPath}
           canPinProject={(project) => project.projectKey === "a"}
           onSetProjectPinned={actions.setPinned}
+          canMoveProject={(key, target) => key !== target && target !== "c"}
+          onMoveProject={actions.move}
           onFocus={vi.fn()}
         />
       </div>
@@ -181,6 +189,21 @@ describe("SidebarProjectBar", () => {
     expect(bar.actions.setPinned).toHaveBeenCalledExactlyOnceWith(groups[0], true);
     await choose(/^b/, "Project settings");
     expect(bar.actions.settings).toHaveBeenCalledExactlyOnceWith(groups[1]);
+  });
+
+  it("moves a project to the side of the one it is dropped on", async () => {
+    await using bar = await renderBar([group("a"), group("b"), group("c")], []);
+    const tile = (name: string) => bar.screen.getByRole("button", { name, exact: true });
+    await userEvent.dragAndDrop(tile("a"), tile("b"), { targetPosition: { x: 30, y: 18 } });
+    expect(bar.actions.move).toHaveBeenLastCalledWith("a", "b", "after");
+    await userEvent.dragAndDrop(tile("b"), tile("a"), { targetPosition: { x: 6, y: 18 } });
+    expect(bar.actions.move).toHaveBeenLastCalledWith("b", "a", "before");
+    // A place it cannot go takes no drop.
+    await userEvent.dragAndDrop(tile("a"), tile("c"));
+    expect(bar.actions.move).toHaveBeenCalledTimes(2);
+    await expect
+      .poll(() => bar.screen.container.querySelector("[data-dragging], [data-drop]"))
+      .toBeNull();
   });
 
   it("tells projects with the same name apart", async () => {

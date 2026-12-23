@@ -216,6 +216,7 @@ it.each([true, false])("opens a project menu with host actions=%s", async (hostA
   const settings = vi.fn();
   const newThread = vi.fn();
   const setPinned = vi.fn();
+  const move = vi.fn();
   // This slot does not use routing.
   await using screen = await render(
     <SidebarProvider>
@@ -233,7 +234,14 @@ it.each([true, false])("opens a project menu with host actions=%s", async (hostA
         onSelectProject={() => {}}
         onOpenProjectSettings={settings}
         onOpenAddProject={() => {}}
-        {...(hostActions ? { onNewThread: newThread, onSetProjectPinned: setPinned } : {})}
+        {...(hostActions
+          ? {
+              onNewThread: newThread,
+              onSetProjectPinned: setPinned,
+              canMoveProject: () => true,
+              onMoveProject: move,
+            }
+          : {})}
       />
     </SidebarProvider>,
     { router: false },
@@ -245,6 +253,12 @@ it.each([true, false])("opens a project menu with host actions=%s", async (hostA
       .getByRole("menuitem")
       .elements()
       .map((item) => item.textContent);
+  const tile = (key: string) => screen.getByRole("button", { name: `${key}, Done 2` });
+  expect((tile("a").element() as HTMLElement).draggable).toBe(hostActions);
+  if (hostActions) {
+    await userEvent.dragAndDrop(tile("a"), tile("b"), { targetPosition: { x: 30, y: 18 } });
+    expect(move).toHaveBeenCalledExactlyOnceWith("a", "b", "after");
+  }
   await open();
   await expect
     .poll(items)

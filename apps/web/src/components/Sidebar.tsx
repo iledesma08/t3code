@@ -146,7 +146,7 @@ import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { registerAdvanceToNextThread } from "../advanceToNextThread";
 import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
-import { useClientSettings } from "../hooks/useSettings";
+import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import {
@@ -274,7 +274,7 @@ import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectBar } from "./sidebar/SidebarProjectBar";
 import { SidebarProjectBarSlot } from "./sidebar/SidebarProjectBarSlot";
-import { buildSidebarProjectBarProps } from "./sidebar/sidebarProjectBarModel";
+import { buildSidebarProjectBarProps, resolveProjectMove } from "./sidebar/sidebarProjectBarModel";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -1434,6 +1434,21 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
       );
     setDraggedProjectKey(null);
   });
+  const canMoveProject = useStableCallback((key: string, targetKey: string) => {
+    const project = projectGroups.find((group) => group.projectKey === key);
+    const target = projectGroups.find((group) => group.projectKey === targetKey);
+    // Pinned projects always come first, so an order across that line would not show.
+    return !!project && !!target && project !== target && project.pinned === target.pinned;
+  });
+  const moveProject = useStableCallback(
+    (key: string, targetKey: string, side: "before" | "after") => {
+      const move = resolveProjectMove(projectGroups, key, targetKey, side);
+      if (!move || !canMoveProject(key, targetKey)) return;
+      useUiStateStore.getState().reorderProjects(projectGroups, move.from, move.to);
+      // Any other order would undo the move at once. The manual one starts from what was on screen.
+      if (!manualProjectOrder) void updateClientSettings({ sidebarProjectSortOrder: "manual" });
+    },
+  );
   const startThreadInProjectFolder = useStableCallback((group: SidebarProjectSnapshot) => {
     if (isMobile) setOpenMobile(false);
     const [entry] = buildSidebarProjectPickerEntries({
@@ -3865,6 +3880,8 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
                     const group = scopeGroups.find((item) => item.projectKey === key);
                     if (group) setProjectGroupPinned(group, pinned);
                   }}
+                  canMoveProject={canMoveProject}
+                  onMoveProject={moveProject}
                 />
               </div>
             ) : (
@@ -3881,6 +3898,8 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
                 onCopyPath={({ workspaceRoot: path }) => copyPathToClipboard(path, { path })}
                 canPinProject={canPinProject}
                 onSetProjectPinned={setProjectGroupPinned}
+                canMoveProject={canMoveProject}
+                onMoveProject={moveProject}
                 onFocus={() => setSearchFocused(false)}
               />
             )}

@@ -157,6 +157,22 @@ function tileProject(
   };
 }
 
+/** The indexes that put a project on one side of another. Null when nothing would move. */
+export function resolveProjectMove(
+  groups: readonly Pick<SidebarProjectSnapshot, "projectKey">[],
+  key: string,
+  targetKey: string,
+  side: "before" | "after",
+): { readonly from: number; readonly to: number } | null {
+  const from = groups.findIndex((group) => group.projectKey === key);
+  const target = groups.findIndex((group) => group.projectKey === targetKey);
+  if (from === -1 || target === -1 || from === target) return null;
+  const slot = side === "before" ? target : target + 1;
+  // Taking the project out first shifts everything behind it.
+  const to = from < slot ? slot - 1 : slot;
+  return from === to ? null : { from, to };
+}
+
 export function buildSidebarProjectBarProps(input: {
   readonly scopeGroups: readonly SidebarProjectSnapshot[];
   readonly threads: readonly EnvironmentThreadShell[];
@@ -173,6 +189,8 @@ export function buildSidebarProjectBarProps(input: {
   readonly canPinProject?: (group: SidebarProjectSnapshot) => boolean;
   readonly onNewThread?: SidebarProjectBarProps["onNewThread"];
   readonly onSetProjectPinned?: SidebarProjectBarProps["onSetProjectPinned"];
+  readonly canMoveProject?: SidebarProjectBarProps["canMoveProject"];
+  readonly onMoveProject?: SidebarProjectBarProps["onMoveProject"];
 }): SidebarProjectBarProps {
   const entries = resolveStatusEntries({
     threads: input.threads,
@@ -216,5 +234,7 @@ export function buildSidebarProjectBarProps(input: {
     onOpenAddProject: input.onOpenAddProject,
     ...(input.onNewThread ? { onNewThread: input.onNewThread } : {}),
     ...(input.onSetProjectPinned ? { onSetProjectPinned: input.onSetProjectPinned } : {}),
+    ...(input.canMoveProject ? { canMoveProject: input.canMoveProject } : {}),
+    ...(input.onMoveProject ? { onMoveProject: input.onMoveProject } : {}),
   };
 }

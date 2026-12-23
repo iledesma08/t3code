@@ -13,7 +13,14 @@ import {
   SettingsIcon,
   SquarePenIcon,
 } from "lucide-react";
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import {
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type DragEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { cn } from "~/lib/utils";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
@@ -188,6 +195,8 @@ function revealTile(tile: HTMLButtonElement | null) {
   tile?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
+const DRAG_TYPE = "application/x-t3-project-bar";
+
 interface SidebarProjectBarProps {
   readonly scopeGroups: readonly SidebarProjectSnapshot[];
   /** Every loaded thread, not only those the project filter lists. */
@@ -202,6 +211,8 @@ interface SidebarProjectBarProps {
   readonly onCopyPath: (project: SidebarProjectSnapshot) => void;
   readonly canPinProject: (project: SidebarProjectSnapshot) => boolean;
   readonly onSetProjectPinned: (project: SidebarProjectSnapshot, pinned: boolean) => void;
+  readonly canMoveProject: (key: string, targetKey: string) => boolean;
+  readonly onMoveProject: (key: string, targetKey: string, side: "before" | "after") => void;
   readonly onFocus: () => void;
 }
 
@@ -218,6 +229,49 @@ function ProjectBar(props: SidebarProjectBarProps) {
     readonly position: { readonly x: number; readonly y: number };
   } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { canMoveProject, onMoveProject } = props;
+  const [draggedKey, setDraggedKey] = useState<string | null>(null);
+  const [drop, setDrop] = useState<{ key: string; side: "before" | "after" } | null>(null);
+  const dragProps = (key: string) => {
+    const sideAt = (event: DragEvent<HTMLElement>) => {
+      const box = event.currentTarget.getBoundingClientRect();
+      const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+      return event.clientX < box.left + box.width / 2 !== rtl ? "before" : "after";
+    };
+    const accepts = (event: DragEvent) =>
+      draggedKey !== null &&
+      event.dataTransfer.types.includes(DRAG_TYPE) &&
+      canMoveProject(draggedKey, key);
+    const end = () => {
+      setDraggedKey(null);
+      setDrop(null);
+    };
+    return {
+      draggable: true,
+      "data-dragging": draggedKey === key ? "" : undefined,
+      "data-drop": drop?.key === key ? drop.side : undefined,
+      onDragStart: (event: DragEvent<HTMLElement>) => {
+        event.dataTransfer.setData(DRAG_TYPE, "");
+        event.dataTransfer.effectAllowed = "move";
+        setDraggedKey(key);
+      },
+      onDragEnd: end,
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        if (!accepts(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        const side = sideAt(event);
+        if (drop?.key !== key || drop.side !== side) setDrop({ key, side });
+      },
+      onDragLeave: () => setDrop((current) => (current?.key === key ? null : current)),
+      onDrop: (event: DragEvent<HTMLElement>) => {
+        if (draggedKey === null || !accepts(event)) return;
+        event.preventDefault();
+        onMoveProject(draggedKey, key, sideAt(event));
+        end();
+      },
+    };
+  };
   const menuGroup = scopeGroups.find((group) => group.projectKey === menu?.projectKey);
 
   return (
@@ -250,6 +304,7 @@ function ProjectBar(props: SidebarProjectBarProps) {
               statuses={countStatuses(entriesOf(entries, group))}
               selected={selected}
               showName={selected}
+              drag={dragProps(key)}
               onClick={(event) => {
                 if (event.shiftKey) props.onToggleProjectScopeKey(key);
                 else
@@ -404,6 +459,7 @@ function ProjectTile(props: {
   readonly statuses: readonly StatusCount[];
   readonly selected: boolean;
   readonly showName?: boolean;
+  readonly drag?: ComponentProps<"button">;
   readonly onClick: (event: MouseEvent) => void;
   readonly onContextMenu?: (event: MouseEvent) => void;
   readonly children: ReactNode;
@@ -437,6 +493,7 @@ function ProjectTile(props: {
       side="bottom"
       render={
         <button
+          {...props.drag}
           ref={selected ? revealTile : undefined}
           type="button"
           data-highlight={highlight}
@@ -448,7 +505,7 @@ function ProjectTile(props: {
           onClick={props.onClick}
           onContextMenu={props.onContextMenu}
           className={cn(
-            "group/tile relative flex h-9 min-w-9 max-w-40 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent text-sidebar-muted-foreground outline-hidden hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "group/tile relative flex h-9 *:pointer-events-none data-dragging:opacity-40 data-drop:after:absolute data-drop:after:inset-y-1 data-drop:after:w-0.5 data-drop:after:rounded-full data-drop:after:bg-primary data-[drop=before]:after:-start-0.5 data-[drop=after]:after:-end-0.5 min-w-9 max-w-40 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent text-sidebar-muted-foreground outline-hidden hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             selected && "border-border bg-sidebar-row-hover text-sidebar-foreground",
             props.showName && "px-1.5",
           )}

@@ -2,7 +2,7 @@
   "id": "local.project-bar",
   "apiVersion": 1,
   "name": "Project bar",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Adds a quick project bar with thread status symbols to the sidebar.",
   "sourceUrl": "https://github.com/iledesma08/t3code",
   "permissions": ["ui"],

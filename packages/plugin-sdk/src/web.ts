@@ -73,6 +73,9 @@ export interface SidebarProjectBarProps {
   readonly onOpenAddProject: () => void;
   readonly onNewThread?: (key: string) => void;
   readonly onSetProjectPinned?: (key: string, pinned: boolean) => void;
+  /** Whether the project can go next to the target. Pinned projects stay ahead of the rest. */
+  readonly canMoveProject?: (key: string, targetKey: string) => boolean;
+  readonly onMoveProject?: (key: string, targetKey: string, side: "before" | "after") => void;
 }
 
 export interface ThreadDetailsOpenInRepository {

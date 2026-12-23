@@ -8,7 +8,9 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentType,
+  type DragEvent,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -19,6 +21,8 @@ const HEADER_BUTTON_SLOT =
 const TOOLTIP_SLOT = "component:components/ui/tooltip/Tooltip";
 const TOOLTIP_TRIGGER_SLOT = "component:components/ui/tooltip/TooltipTrigger";
 const TOOLTIP_POPUP_SLOT = "component:components/ui/tooltip/TooltipPopup";
+
+const DRAG_TYPE = "application/x-t3-project-bar";
 
 const CSS = `
 .t3-pb-bar { display: flex; align-items: center; gap: 2px; padding-top: 4px; }
@@ -37,6 +41,11 @@ const CSS = `
 .t3-pb-glow { position: absolute; inset: 0; border-radius: 6px; opacity: .85; pointer-events: none; }
 .t3-pb-glow[data-kind="failed"] { box-shadow: 0 0 9px 2px var(--error, #ef4444); }
 .t3-pb-glow[data-kind="attention"] { box-shadow: 0 0 9px 2px var(--warning, #eab308); }
+.t3-pb-tile > * { pointer-events: none; }
+.t3-pb-tile[data-dragging] { opacity: .4; }
+.t3-pb-tile[data-drop]::after { content: ""; position: absolute; inset-block: 4px; width: 2px; border-radius: 9999px; background: var(--primary, currentColor); }
+.t3-pb-tile[data-drop="before"]::after { inset-inline-start: -3px; }
+.t3-pb-tile[data-drop="after"]::after { inset-inline-end: -3px; }
 .t3-pb-dot { position: absolute; display: flex; width: 14px; height: 14px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--sidebar, transparent); pointer-events: none; }
 .t3-pb-tile:hover .t3-pb-dot, .t3-pb-tile[data-selected="true"] .t3-pb-dot { background: linear-gradient(var(--sidebar-row-hover, transparent), var(--sidebar-row-hover, transparent)), var(--sidebar, transparent); }
 .t3-pb-dot-top { top: -5px; }
@@ -254,6 +263,7 @@ export default function activate(host: WebPluginHost) {
     readonly showName: boolean;
     readonly onClick: (event: MouseEvent) => void;
     readonly onContextMenu?: (event: MouseEvent) => void;
+    readonly drag?: ComponentProps<"button"> | undefined;
     readonly children: ReactNode;
   }) {
     const kinds = new Set(props.statuses.map((status) => status.kind));
@@ -268,6 +278,7 @@ export default function activate(host: WebPluginHost) {
     const bottom = (["waiting", "working", "done"] as const).filter((kind) => kinds.has(kind));
     const ariaLabel = [props.name, statusSummary(props.statuses)].filter(Boolean).join(", ");
     const buttonProps = {
+      ...props.drag,
       ref: props.selected ? revealTile : undefined,
       type: "button" as const,
       className: "t3-pb-tile",
@@ -394,6 +405,50 @@ export default function activate(host: WebPluginHost) {
     };
     const [menu, setMenu] = useState<{ key: string; x: number; y: number } | null>(null);
     const [menuOpen, setMenuOpen] = useState(false);
+    const { canMoveProject, onMoveProject } = props;
+    const [draggedKey, setDraggedKey] = useState<string | null>(null);
+    const [drop, setDrop] = useState<{ key: string; side: "before" | "after" } | null>(null);
+    const dragProps = (key: string) => {
+      if (!canMoveProject || !onMoveProject) return undefined;
+      const sideAt = (event: DragEvent<HTMLElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+        return event.clientX < box.left + box.width / 2 !== rtl ? "before" : "after";
+      };
+      const accepts = (event: DragEvent) =>
+        draggedKey !== null &&
+        event.dataTransfer.types.includes(DRAG_TYPE) &&
+        canMoveProject(draggedKey, key);
+      const end = () => {
+        setDraggedKey(null);
+        setDrop(null);
+      };
+      return {
+        draggable: true,
+        "data-dragging": draggedKey === key ? "" : undefined,
+        "data-drop": drop?.key === key ? drop.side : undefined,
+        onDragStart: (event: DragEvent<HTMLElement>) => {
+          event.dataTransfer.setData(DRAG_TYPE, "");
+          event.dataTransfer.effectAllowed = "move";
+          setDraggedKey(key);
+        },
+        onDragEnd: end,
+        onDragOver: (event: DragEvent<HTMLElement>) => {
+          if (!accepts(event)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          const side = sideAt(event);
+          if (drop?.key !== key || drop.side !== side) setDrop({ key, side });
+        },
+        onDragLeave: () => setDrop((current) => (current?.key === key ? null : current)),
+        onDrop: (event: DragEvent<HTMLElement>) => {
+          if (draggedKey === null || !accepts(event)) return;
+          event.preventDefault();
+          onMoveProject(draggedKey, key, sideAt(event));
+          end();
+        },
+      };
+    };
     const menuTile = props.tiles.find((tile) => tile.key === menu?.key);
     const stripRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -431,6 +486,7 @@ export default function activate(host: WebPluginHost) {
               statuses={tile.statuses}
               selected={tile.selected}
               showName={tile.selected}
+              drag={dragProps(tile.key)}
               onClick={(event) => props.onSelectProject(tile.key, { shiftKey: event.shiftKey })}
               onContextMenu={(event) => {
                 event.preventDefault();
