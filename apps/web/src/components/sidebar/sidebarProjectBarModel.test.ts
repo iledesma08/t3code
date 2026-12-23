@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { makeThreadFixture } from "../../test-fixtures";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
-import { buildSidebarProjectBarProps } from "./sidebarProjectBarModel";
+import { buildSidebarProjectBarProps, resolveProjectMove } from "./sidebarProjectBarModel";
 
 const environmentId = EnvironmentId.make("local");
 
@@ -199,5 +199,27 @@ describe("buildSidebarProjectBarProps", () => {
     expect(distinctMachinesInput.onSelectProject).toHaveBeenCalledWith("one", { shiftKey: true });
     expect(distinctMachinesInput.onOpenProjectSettings).toHaveBeenCalledWith("two");
     expect(distinctMachinesInput.onOpenAddProject).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["a", "c", "after", "bca"],
+    ["a", "c", "before", "bac"],
+    ["c", "a", "before", "cab"],
+    ["c", "a", "after", "acb"],
+    ["a", "b", "before", null],
+    ["b", "a", "after", null],
+    ["a", "a", "after", null],
+    ["a", "gone", "after", null],
+  ] as const)("moves %s next to %s, %s", (key, target, side, expected) => {
+    const groups = ["a", "b", "c"].map((projectKey) => ({ projectKey }));
+    const move = resolveProjectMove(groups, key, target, side);
+    const order =
+      move &&
+      groups
+        .toSpliced(move.from, 1)
+        .toSpliced(move.to, 0, groups[move.from]!)
+        .map((group) => group.projectKey)
+        .join("");
+    expect(order).toBe(expected);
   });
 });
