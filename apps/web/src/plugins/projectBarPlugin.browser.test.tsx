@@ -10,6 +10,7 @@ import "../components/ProjectFavicon";
 import "../components/sidebar/SidebarThreadHeader";
 import { SidebarProvider } from "../components/ui/sidebar";
 import { builtinRenderer, PluginEnvironmentContext, pluginFeatures } from "./features";
+import { pluginUi } from "./ui";
 import { createClientPluginRuntime } from "./PluginHost";
 import { approvePlugin, revokePlugin } from "./trust";
 import manifest from "../../../../plugins/local.project-bar/plugin.json";
@@ -199,6 +200,70 @@ it.each([true, false])(
     expect(select).toHaveBeenLastCalledWith("a", { shiftKey: false });
   },
 );
+
+it.each([true, false])("opens a project menu with host actions=%s", async (hostActions) => {
+  const modulePath = new URL("../../../../plugins/local.project-bar/web.tsx", import.meta.url)
+    .pathname;
+  const { default: plugin } = await import(/* @vite-ignore */ modulePath);
+  const register = vi.fn();
+  plugin({ features: () => [], builtin: builtinRenderer, ui: pluginUi, register, style: vi.fn() });
+  const ProjectBar: ComponentType<SidebarProjectBarProps> = register.mock.calls[0]![0][0].component;
+  const project = {
+    environmentId: EnvironmentId.make("local"),
+    workspaceRoot: "/a",
+    title: "Alpha",
+  };
+  const settings = vi.fn();
+  const newThread = vi.fn();
+  const setPinned = vi.fn();
+  // This slot does not use routing.
+  await using screen = await render(
+    <SidebarProvider>
+      <ProjectBar
+        tiles={["a", "b"].map((key) => ({
+          key,
+          name: key,
+          project,
+          selected: false,
+          ...(hostActions ? { pinned: false } : {}),
+          statuses: [{ kind: "done" as const, label: "Done", count: 2 }],
+        }))}
+        allProjects={{ selected: true, statuses: [] }}
+        labels={{ projects: "Projects", allProjects: "All projects", addProject: "Add project" }}
+        onSelectProject={() => {}}
+        onOpenProjectSettings={settings}
+        onOpenAddProject={() => {}}
+        {...(hostActions ? { onNewThread: newThread, onSetProjectPinned: setPinned } : {})}
+      />
+    </SidebarProvider>,
+    { router: false },
+  );
+  const open = () =>
+    userEvent.click(screen.getByRole("button", { name: "a, Done 2" }), { button: "right" });
+  const items = () =>
+    page
+      .getByRole("menuitem")
+      .elements()
+      .map((item) => item.textContent);
+  await open();
+  await expect
+    .poll(items)
+    .toEqual(
+      hostActions
+        ? ["New thread", "Copy path", "Pin project", "Project settings"]
+        : ["Copy path", "Project settings"],
+    );
+  expect(page.getByRole("menu").element().textContent).toMatch(/^aDone2/);
+  await userEvent.click(page.getByRole("menuitem", { name: "Project settings" }));
+  expect(settings).toHaveBeenCalledExactlyOnceWith("a");
+  if (!hostActions) return;
+  await open();
+  await userEvent.click(page.getByRole("menuitem", { name: "New thread" }));
+  expect(newThread).toHaveBeenCalledExactlyOnceWith("a");
+  await open();
+  await userEvent.click(page.getByRole("menuitem", { name: "Pin project" }));
+  expect(setPinned).toHaveBeenCalledExactlyOnceWith("a", true);
+});
 
 it("uses host components and scoped styles across plugin reactivation", async () => {
   const environmentId = EnvironmentId.make("host-backed");

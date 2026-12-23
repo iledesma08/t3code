@@ -4,7 +4,14 @@ import type {
   SidebarProjectBarStatus,
   WebPluginHost,
 } from "@t3tools/plugin-sdk/web";
-import { useEffect, useRef, type ComponentType, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 const PROJECT_FAVICON_SLOT = "component:components/ProjectFavicon/ProjectFavicon";
 const HEADER_BUTTON_SLOT =
@@ -22,44 +29,105 @@ const CSS = `
 .t3-pb-tile:hover { background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
 .t3-pb-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--ring, #888); }
 .t3-pb-tile[data-selected="true"] { border-color: var(--border, rgba(127,127,127,.35)); background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
-.t3-pb-tile-icon { position: relative; display: flex; flex-shrink: 0; }
-.t3-pb-all-icon { width: 18px; height: 18px; }
+.t3-pb-tile-icon { position: relative; display: flex; width: 28px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; }
+.t3-pb-all-icon { width: 20px; height: 20px; }
 .t3-pb-plus-icon { width: 16px; height: 16px; }
-.t3-pb-favicon { width: 24px; height: 24px; }
-.t3-pb-fallback-icon { width: 24px; height: 24px; border-radius: 6px; background: var(--muted, rgba(127,127,127,.2)); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
+.t3-pb-favicon { width: 28px; height: 28px; }
+.t3-pb-fallback-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--muted, rgba(127,127,127,.2)); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
 .t3-pb-glow { position: absolute; inset: 0; border-radius: 6px; opacity: .85; pointer-events: none; }
 .t3-pb-glow[data-kind="failed"] { box-shadow: 0 0 9px 2px var(--error, #ef4444); }
 .t3-pb-glow[data-kind="attention"] { box-shadow: 0 0 9px 2px var(--warning, #eab308); }
-.t3-pb-dot { position: absolute; display: flex; width: 10px; height: 10px; align-items: center; justify-content: center; border-radius: 9999px; pointer-events: none; }
-.t3-pb-dot-top { top: -3px; }
-.t3-pb-dot-bottom { bottom: -3px; background: var(--sidebar, transparent); }
-.t3-pb-dot-core { width: 8px; height: 8px; border-radius: 9999px; background: currentColor; }
-.t3-pb-dot[data-kind="limited"] { background: var(--sidebar, transparent); color: var(--warning, #eab308); }
-.t3-pb-dot[data-kind="snoozed"] { color: var(--foreground, currentColor); }
-.t3-pb-dot[data-kind="snoozed"] svg { width: 12px; height: 12px; overflow: visible; }
-.t3-pb-dot[data-kind="waiting"] { color: var(--muted-foreground, #888); }
-.t3-pb-dot[data-kind="working"] { color: var(--info-foreground, #38bdf8); }
-.t3-pb-dot[data-kind="done"] { color: var(--success-foreground, #22c55e); }
+.t3-pb-dot { position: absolute; display: flex; width: 14px; height: 14px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--sidebar, transparent); pointer-events: none; }
+.t3-pb-tile:hover .t3-pb-dot, .t3-pb-tile[data-selected="true"] .t3-pb-dot { background: linear-gradient(var(--sidebar-row-hover, transparent), var(--sidebar-row-hover, transparent)), var(--sidebar, transparent); }
+.t3-pb-dot-top { top: -5px; }
+.t3-pb-dot-bottom { bottom: -5px; }
 .t3-pb-tile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
 .t3-pb-tile-underline { position: absolute; bottom: 0; height: 2px; width: 16px; border-radius: 9999px; background: currentColor; }
 .t3-pb-add { display: flex; width: 28px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--sidebar-muted-foreground, #888); cursor: pointer; }
 .t3-pb-add:hover { background: var(--sidebar-row-hover, rgba(127,127,127,.14)); color: var(--sidebar-foreground, currentColor); }
 `;
 
-// The tooltip popup portals outside host.style()'s scope, so its content is styled inline.
-const STATUS_COLOR: Record<SidebarProjectBarStatus["kind"], string> = {
-  input: "var(--color-indigo-500, #6366f1)",
-  action: "var(--color-indigo-500, #6366f1)",
-  approval: "var(--warning-foreground, #eab308)",
-  limited: "var(--warning-foreground, #eab308)",
-  request: "var(--guest-foreground, #a78bfa)",
+type Symbol = "failed" | "pending" | "done" | "working" | "limited" | "waiting" | "snoozed";
+
+const SYMBOLS: Record<SidebarProjectBarStatus["kind"], Symbol> = {
+  input: "pending",
+  action: "pending",
+  approval: "pending",
+  request: "pending",
+  failed: "failed",
+  limited: "limited",
+  working: "working",
+  woke: "working",
+  waiting: "waiting",
+  done: "done",
+  snoozed: "snoozed",
+};
+
+const SYMBOL_COLOR: Record<Symbol, string> = {
   failed: "var(--error-foreground, #ef4444)",
+  pending: "var(--warning-foreground, #eab308)",
+  limited: "var(--warning, #eab308)",
   working: "var(--info-foreground, #38bdf8)",
-  woke: "var(--info-foreground, #38bdf8)",
   waiting: "var(--muted-foreground, #888)",
   done: "var(--success-foreground, #22c55e)",
   snoozed: "var(--foreground, currentColor)",
 };
+
+// Tooltips and menus portal outside host.style()'s scope, so everything they show is styled inline.
+function SymbolGlyph({ symbol }: { symbol: Symbol }) {
+  const line = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: 2,
+  } as const;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 10 10"
+      style={{ width: 10, height: 10, flexShrink: 0, color: SYMBOL_COLOR[symbol] }}
+    >
+      {symbol === "done" ? (
+        <path d="M1.5 5.25 4 7.75 8.5 2.5" {...line} />
+      ) : symbol === "failed" ? (
+        <path d="M2 2 8 8M8 2 2 8" {...line} />
+      ) : symbol === "working" ? (
+        <circle cx={5} cy={5} r={3} {...line} strokeWidth={1.75} />
+      ) : symbol === "snoozed" ? (
+        <path d="M8.6 6.2A4 4 0 1 1 3.8 1.4a3.3 3.3 0 0 0 4.8 4.8z" fill="currentColor" />
+      ) : (
+        <circle cx={5} cy={5} r={4} fill="currentColor" />
+      )}
+    </svg>
+  );
+}
+
+function StatusRows({ statuses }: { statuses: readonly SidebarProjectBarStatus[] }) {
+  return statuses.map((status) => (
+    <span
+      key={status.label}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        color: "var(--muted-foreground, #888)",
+      }}
+    >
+      <SymbolGlyph symbol={SYMBOLS[status.kind]} />
+      {status.label}
+      <span
+        style={{
+          marginInlineStart: "auto",
+          paddingInlineStart: 12,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {status.count}
+      </span>
+    </span>
+  ));
+}
 
 function revealTile(tile: HTMLButtonElement | null) {
   tile?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -172,28 +240,7 @@ export default function activate(host: WebPluginHost) {
     return (
       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span>{name}</span>
-        {statuses.map((status) => (
-          <span
-            key={status.label}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              color: "var(--muted-foreground, #888)",
-            }}
-          >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: 9999,
-                background: STATUS_COLOR[status.kind],
-              }}
-            />
-            {status.label}
-            <span style={{ fontVariantNumeric: "tabular-nums" }}>{status.count}</span>
-          </span>
-        ))}
+        <StatusRows statuses={statuses} />
       </span>
     );
   }
@@ -244,23 +291,9 @@ export default function activate(host: WebPluginHost) {
               aria-hidden="true"
               data-dot={kind}
               className="t3-pb-dot t3-pb-dot-top"
-              data-kind={kind}
-              style={{ left: -3 + index * 6, zIndex: top.length - index }}
+              style={{ left: -5 + index * 9, zIndex: top.length - index }}
             >
-              {kind === "snoozed" ? (
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M21 14.5A9.5 9.5 0 1 1 9.5 3a8 8 0 0 0 11.5 11.5z"
-                    fill="currentColor"
-                    stroke="var(--sidebar)"
-                    strokeWidth={4}
-                    strokeLinejoin="round"
-                    paintOrder="stroke"
-                  />
-                </svg>
-              ) : (
-                <span className="t3-pb-dot-core" />
-              )}
+              <SymbolGlyph symbol={kind} />
             </span>
           ))}
           {bottom.map((kind, index) => (
@@ -269,10 +302,9 @@ export default function activate(host: WebPluginHost) {
               aria-hidden="true"
               data-dot={kind}
               className="t3-pb-dot t3-pb-dot-bottom"
-              data-kind={kind}
-              style={{ right: -3 + index * 5, zIndex: bottom.length - index }}
+              style={{ right: -5 + index * 9, zIndex: index + 1 }}
             >
-              <span className="t3-pb-dot-core" />
+              <SymbolGlyph symbol={kind} />
             </span>
           ))}
         </span>
@@ -291,12 +323,76 @@ export default function activate(host: WebPluginHost) {
     );
   }
 
+  function ProjectMenu(props: {
+    readonly bar: SidebarProjectBarProps;
+    readonly tile: SidebarProjectBarProps["tiles"][number];
+    readonly position: { readonly x: number; readonly y: number };
+    readonly open: boolean;
+    readonly onOpenChange: (open: boolean) => void;
+  }) {
+    const { bar, tile, position } = props;
+    const { onNewThread, onSetProjectPinned, labels } = bar;
+    const { Menu, MenuPopup, MenuItem } = host.ui;
+    return (
+      <Menu open={props.open} onOpenChange={props.onOpenChange}>
+        <MenuPopup
+          align="start"
+          sideOffset={2}
+          style={{ width: 208 }}
+          anchor={{ getBoundingClientRect: () => new DOMRect(position.x, position.y, 0, 0) }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 4,
+              margin: "0 0 4px",
+              padding: "6px 8px 8px",
+              borderBottom: "1px solid var(--border, rgba(127,127,127,.35))",
+              fontSize: 12,
+            }}
+          >
+            <span style={{ fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis" }}>
+              {tile.name}
+            </span>
+            <StatusRows statuses={tile.statuses} />
+          </div>
+          {onNewThread ? (
+            <MenuItem onClick={() => onNewThread(tile.key)}>
+              {labels.newThread ?? "New thread"}
+            </MenuItem>
+          ) : null}
+          <MenuItem
+            onClick={() => {
+              void navigator.clipboard.writeText(tile.project.workspaceRoot);
+            }}
+          >
+            {labels.copyPath ?? "Copy path"}
+          </MenuItem>
+          {onSetProjectPinned && typeof tile.pinned === "boolean" ? (
+            <MenuItem onClick={() => onSetProjectPinned(tile.key, !tile.pinned)}>
+              {tile.pinned
+                ? (labels.unpinProject ?? "Unpin project")
+                : (labels.pinProject ?? "Pin project")}
+            </MenuItem>
+          ) : null}
+          <MenuItem onClick={() => bar.onOpenProjectSettings(tile.key)}>
+            {labels.projectSettings ?? "Project settings"}
+          </MenuItem>
+        </MenuPopup>
+      </Menu>
+    );
+  }
+
   function ProjectBar(props: SidebarProjectBarProps) {
     const labels = {
       projects: props.labels?.projects ?? "Projects",
       allProjects: props.labels?.allProjects ?? "All projects",
       addProject: props.labels?.addProject ?? "Add project",
     };
+    const [menu, setMenu] = useState<{ key: string; x: number; y: number } | null>(null);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuTile = props.tiles.find((tile) => tile.key === menu?.key);
     const stripRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
       const strip = stripRef.current;
@@ -336,7 +432,13 @@ export default function activate(host: WebPluginHost) {
               onClick={(event) => props.onSelectProject(tile.key, { shiftKey: event.shiftKey })}
               onContextMenu={(event) => {
                 event.preventDefault();
-                props.onOpenProjectSettings(tile.key);
+                // Hosts without menus keep the direct way to the settings.
+                if (!host.ui?.Menu) {
+                  props.onOpenProjectSettings(tile.key);
+                  return;
+                }
+                setMenu({ key: tile.key, x: event.clientX, y: event.clientY });
+                setMenuOpen(true);
               }}
             >
               <ProjectFavicon
@@ -351,6 +453,15 @@ export default function activate(host: WebPluginHost) {
         <HeaderButton label={labels.addProject} onClick={props.onOpenAddProject}>
           <PlusIcon />
         </HeaderButton>
+        {menu && menuTile ? (
+          <ProjectMenu
+            bar={props}
+            tile={menuTile}
+            position={menu}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+          />
+        ) : null}
       </div>
     );
   }

@@ -2,6 +2,7 @@ import appCss from "../../index.css?inline";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { render } from "../../../test/render";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
@@ -84,6 +85,7 @@ const STATES: Record<string, Partial<EnvironmentThreadShell>> = {
 async function renderBar(
   scopeGroups: readonly SidebarProjectSnapshot[],
   threads: readonly EnvironmentThreadShell[],
+  actions = { newThread: vi.fn(), copyPath: vi.fn(), setPinned: vi.fn(), settings: vi.fn() },
 ) {
   const screen = await render(
     <SidebarProvider>
@@ -96,14 +98,18 @@ async function renderBar(
           projectScopeKeys={[]}
           onSetProjectScopeKeys={vi.fn()}
           onToggleProjectScopeKey={vi.fn()}
-          onOpenProjectSettings={vi.fn()}
+          onOpenProjectSettings={actions.settings}
           onOpenAddProject={vi.fn()}
+          onNewThread={actions.newThread}
+          onCopyPath={actions.copyPath}
+          canPinProject={(project) => project.projectKey === "a"}
+          onSetProjectPinned={actions.setPinned}
           onFocus={vi.fn()}
         />
       </div>
     </SidebarProvider>,
   );
-  return { screen, [Symbol.asyncDispose]: () => screen[Symbol.asyncDispose]() };
+  return { screen, actions, [Symbol.asyncDispose]: () => screen[Symbol.asyncDispose]() };
 }
 
 describe("SidebarProjectBar", () => {
@@ -133,6 +139,32 @@ describe("SidebarProjectBar", () => {
     expect(b.getAttribute("data-highlight")).toBe("failed");
     const all = bar.screen.getByRole("button", { name: /^All projects, / }).element();
     expect(all.getAttribute("data-highlight")).toBe("failed");
+  });
+
+  it("opens a menu with the counts and the project's actions on right click", async () => {
+    const groups = [group("a"), group("b")];
+    await using bar = await renderBar(groups, [thread("a", 0, STATES.done!)]);
+    const choose = async (project: RegExp, item: string) => {
+      await userEvent.click(bar.screen.getByRole("button", { name: project }), { button: "right" });
+      await userEvent.click(page.getByRole("menuitem", { name: item }));
+    };
+    await userEvent.click(bar.screen.getByRole("button", { name: /^b/ }), { button: "right" });
+    await expect
+      .poll(() => page.getByRole("menu").element().textContent)
+      .toBe("bNew threadCopy pathProject settings");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(bar.screen.getByRole("button", { name: /^a, / }), { button: "right" });
+    await expect
+      .poll(() => page.getByRole("menu").element().textContent)
+      .toBe("aDone1New threadCopy pathPin projectProject settings");
+    await userEvent.click(page.getByRole("menuitem", { name: "New thread" }));
+    expect(bar.actions.newThread).toHaveBeenCalledExactlyOnceWith(groups[0]);
+    await choose(/^a, /, "Copy path");
+    expect(bar.actions.copyPath).toHaveBeenCalledExactlyOnceWith(groups[0]);
+    await choose(/^a, /, "Pin project");
+    expect(bar.actions.setPinned).toHaveBeenCalledExactlyOnceWith(groups[0], true);
+    await choose(/^b/, "Project settings");
+    expect(bar.actions.settings).toHaveBeenCalledExactlyOnceWith(groups[1]);
   });
 
   it("tells projects with the same name apart", async () => {

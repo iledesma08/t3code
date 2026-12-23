@@ -170,6 +170,9 @@ export function buildSidebarProjectBarProps(input: {
   readonly onSelectProject: SidebarProjectBarProps["onSelectProject"];
   readonly onOpenProjectSettings: SidebarProjectBarProps["onOpenProjectSettings"];
   readonly onOpenAddProject: SidebarProjectBarProps["onOpenAddProject"];
+  readonly canPinProject?: (group: SidebarProjectSnapshot) => boolean;
+  readonly onNewThread?: SidebarProjectBarProps["onNewThread"];
+  readonly onSetProjectPinned?: SidebarProjectBarProps["onSetProjectPinned"];
 }): SidebarProjectBarProps {
   const entries = resolveStatusEntries({
     threads: input.threads,
@@ -197,6 +200,7 @@ export function buildSidebarProjectBarProps(input: {
       project: tileProject(group),
       fallbackProjects: groupIconFallbacks(group.memberProjects, group).map(tileProject),
       selected: selectedKeys.has(group.projectKey),
+      pinned: input.canPinProject?.(group) ? group.pinned : null,
       statuses: countStatuses(statuses),
     };
   });
@@ -210,5 +214,7 @@ export function buildSidebarProjectBarProps(input: {
     onSelectProject: input.onSelectProject,
     onOpenProjectSettings: input.onOpenProjectSettings,
     onOpenAddProject: input.onOpenAddProject,
+    ...(input.onNewThread ? { onNewThread: input.onNewThread } : {}),
+    ...(input.onSetProjectPinned ? { onSetProjectPinned: input.onSetProjectPinned } : {}),
   };
 }

@@ -1045,6 +1045,11 @@ function ActiveProjectBar(
           projects: gt`Projects`,
           allProjects: gt`All projects`,
           addProject: gt`Add project`,
+          newThread: gt`New thread`,
+          copyPath: gt`Copy path`,
+          pinProject: gt`Pin project`,
+          unpinProject: gt`Unpin project`,
+          projectSettings: gt`Project settings`,
         },
       })}
     />
@@ -3851,6 +3856,15 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
                     if (group) openProjectSettings(group);
                   }}
                   onOpenAddProject={openAddProjectCommandPalette}
+                  canPinProject={canPinProject}
+                  onNewThread={(key) => {
+                    const group = scopeGroups.find((item) => item.projectKey === key);
+                    if (group) startThreadInProjectFolder(group);
+                  }}
+                  onSetProjectPinned={(key, pinned) => {
+                    const group = scopeGroups.find((item) => item.projectKey === key);
+                    if (group) setProjectGroupPinned(group, pinned);
+                  }}
                 />
               </div>
             ) : (
@@ -3863,6 +3877,10 @@ export function BuiltinSidebar({ routeReveal }: { routeReveal: SidebarRouteRevea
                 onToggleProjectScopeKey={toggleProjectScopeKey}
                 onOpenProjectSettings={openProjectSettings}
                 onOpenAddProject={openAddProjectCommandPalette}
+                onNewThread={startThreadInProjectFolder}
+                onCopyPath={({ workspaceRoot: path }) => copyPathToClipboard(path, { path })}
+                canPinProject={canPinProject}
+                onSetProjectPinned={setProjectGroupPinned}
                 onFocus={() => setSearchFocused(false)}
               />
             )}

@@ -4,14 +4,23 @@ import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-groupi
 import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { effectiveSnoozed, threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import { useGT } from "gt-react";
-import { LayersIcon, PlusIcon } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import {
+  CopyIcon,
+  LayersIcon,
+  PinIcon,
+  PinOffIcon,
+  PlusIcon,
+  SettingsIcon,
+  SquarePenIcon,
+} from "lucide-react";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { useUiStateStore } from "~/uiStateStore";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { resolveThreadLastVisitedAt, useSnoozeWakeClock } from "../Sidebar.logic";
+import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuSeparator } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 import { resolveSidebarThreadStatus } from "./SidebarThreadRow";
@@ -32,10 +41,26 @@ const STATUS_RANK: Partial<Record<ThreadStatus["icon"], number>> = {
   done: 7,
 };
 
+type StatusSymbol = "failed" | "pending" | "done" | "working" | "limited" | "waiting" | "snoozed";
+
+const SYMBOLS: Partial<Record<StatusKind, StatusSymbol>> = {
+  input: "pending",
+  action: "pending",
+  approval: "pending",
+  request: "pending",
+  failed: "failed",
+  limited: "limited",
+  working: "working",
+  woke: "working",
+  waiting: "waiting",
+  done: "done",
+  snoozed: "snoozed",
+};
+
 interface ThreadStatusEntry {
   readonly projectRefKey: string;
   readonly kind: StatusKind;
-  readonly status: Pick<ThreadStatus, "label" | "className">;
+  readonly status: Pick<ThreadStatus, "label">;
   readonly rank: number;
 }
 
@@ -65,7 +90,7 @@ function resolveStatusEntries(input: {
     if (effectiveSnoozed(thread, { now })) {
       entries.push({
         projectRefKey,
-        status: { label: input.snoozedLabel, className: "text-foreground" },
+        status: { label: input.snoozedLabel },
         rank: 8,
         kind: "snoozed",
       });
@@ -122,6 +147,14 @@ function countStatuses(entries: readonly ThreadStatusEntry[]): StatusCount[] {
   return [...byLabel.values()].sort((a, b) => a.rank - b.rank);
 }
 
+/** Entries of the given project. */
+function entriesOf(entries: readonly ThreadStatusEntry[], group: SidebarProjectSnapshot) {
+  const refKeys = new Set(
+    group.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
+  );
+  return entries.filter((entry) => refKeys.has(entry.projectRefKey));
+}
+
 /** Tells apart projects that share a name, by machine or else by folder. */
 function tileName(project: SidebarProjectSnapshot, projects: readonly SidebarProjectSnapshot[]) {
   const namesakes = projects.filter((other) => other.displayName === project.displayName);
@@ -165,6 +198,10 @@ interface SidebarProjectBarProps {
   readonly onToggleProjectScopeKey: (key: string) => void;
   readonly onOpenProjectSettings: (project: SidebarProjectSnapshot) => void;
   readonly onOpenAddProject: () => void;
+  readonly onNewThread: (project: SidebarProjectSnapshot) => void;
+  readonly onCopyPath: (project: SidebarProjectSnapshot) => void;
+  readonly canPinProject: (project: SidebarProjectSnapshot) => boolean;
+  readonly onSetProjectPinned: (project: SidebarProjectSnapshot, pinned: boolean) => void;
   readonly onFocus: () => void;
 }
 
@@ -176,6 +213,12 @@ function ProjectBar(props: SidebarProjectBarProps) {
   const gt = useGT();
   const { scopeGroups, projectScopeKeys } = props;
   const entries = useThreadStatusEntries(props.threads, props.delegatedUnderParent);
+  const [menu, setMenu] = useState<{
+    readonly projectKey: string;
+    readonly position: { readonly x: number; readonly y: number };
+  } | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuGroup = scopeGroups.find((group) => group.projectKey === menu?.projectKey);
 
   return (
     <div
@@ -190,7 +233,7 @@ function ProjectBar(props: SidebarProjectBarProps) {
         selected={projectScopeKeys.length === 0}
         onClick={() => props.onSetProjectScopeKeys([])}
       >
-        <LayersIcon className="size-4.5" />
+        <LayersIcon className="size-5" />
       </ProjectTile>
       <div
         ref={scrollWithWheel}
@@ -199,15 +242,12 @@ function ProjectBar(props: SidebarProjectBarProps) {
       >
         {scopeGroups.map((group) => {
           const key = group.projectKey;
-          const refKeys = new Set(
-            group.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
-          );
           const selected = projectScopeKeys.includes(key);
           return (
             <ProjectTile
               key={key}
               name={tileName(group, scopeGroups)}
-              statuses={countStatuses(entries.filter((entry) => refKeys.has(entry.projectRefKey)))}
+              statuses={countStatuses(entriesOf(entries, group))}
               selected={selected}
               showName={selected}
               onClick={(event) => {
@@ -219,13 +259,17 @@ function ProjectBar(props: SidebarProjectBarProps) {
               }}
               onContextMenu={(event) => {
                 event.preventDefault();
-                props.onOpenProjectSettings(group);
+                setMenu({
+                  projectKey: key,
+                  position: { x: event.clientX, y: event.clientY },
+                });
+                setMenuOpen(true);
               }}
             >
               <ProjectFavicon
                 project={group}
                 fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
-                className="size-6"
+                className="size-7"
                 defer
               />
             </ProjectTile>
@@ -235,7 +279,121 @@ function ProjectBar(props: SidebarProjectBarProps) {
       <SidebarHeaderIconButton label={gt`Add project`} onClick={props.onOpenAddProject}>
         <PlusIcon />
       </SidebarHeaderIconButton>
+      {menu && menuGroup ? (
+        <ProjectMenu
+          bar={props}
+          project={menuGroup}
+          statuses={countStatuses(entriesOf(entries, menuGroup))}
+          position={menu.position}
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+        />
+      ) : null}
     </div>
+  );
+}
+
+const SYMBOL_CLASS: Record<StatusSymbol, string> = {
+  failed: "text-error-foreground",
+  pending: "text-warning-foreground",
+  limited: "text-warning",
+  working: "text-info-foreground",
+  waiting: "text-muted-foreground",
+  done: "text-success-foreground",
+  snoozed: "text-foreground",
+};
+
+/** Each status has its own shape, so color is not the only difference. */
+function SymbolGlyph({ symbol }: { readonly symbol: StatusSymbol }) {
+  return (
+    <svg
+      viewBox="0 0 10 10"
+      aria-hidden
+      className={cn("size-2.5 shrink-0", SYMBOL_CLASS[symbol])}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {symbol === "done" ? (
+        <path d="M1.5 5.25 4 7.75 8.5 2.5" />
+      ) : symbol === "failed" ? (
+        <path d="M2 2 8 8M8 2 2 8" />
+      ) : symbol === "working" ? (
+        <circle cx={5} cy={5} r={3} strokeWidth={1.75} />
+      ) : symbol === "snoozed" ? (
+        <path
+          d="M8.6 6.2A4 4 0 1 1 3.8 1.4a3.3 3.3 0 0 0 4.8 4.8z"
+          fill="currentColor"
+          stroke="none"
+        />
+      ) : (
+        <circle cx={5} cy={5} r={4} fill="currentColor" stroke="none" />
+      )}
+    </svg>
+  );
+}
+
+function StatusRows({ statuses }: { readonly statuses: readonly StatusCount[] }) {
+  return statuses.map(({ kind, status, count }) => {
+    const symbol = SYMBOLS[kind];
+    return (
+      <span key={status.label} className="flex items-center gap-1.5 text-muted-foreground">
+        {symbol ? <SymbolGlyph symbol={symbol} /> : <span className="size-2.5" />}
+        {status.label}
+        <span className="ms-auto ps-3 tabular-nums">{count}</span>
+      </span>
+    );
+  });
+}
+
+/** What a right click on a project opens: its status counts, then its actions. */
+function ProjectMenu(props: {
+  readonly bar: SidebarProjectBarProps;
+  readonly project: SidebarProjectSnapshot;
+  readonly statuses: readonly StatusCount[];
+  readonly position: { readonly x: number; readonly y: number };
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+}) {
+  const gt = useGT();
+  const { bar, project, position } = props;
+  return (
+    <Menu open={props.open} onOpenChange={props.onOpenChange}>
+      <MenuPopup
+        align="start"
+        sideOffset={2}
+        className="w-52"
+        anchor={{ getBoundingClientRect: () => new DOMRect(position.x, position.y, 0, 0) }}
+      >
+        <div className="flex flex-col gap-1 px-2 py-1.5 text-xs">
+          <span className="truncate font-medium text-foreground">
+            {tileName(project, bar.scopeGroups)}
+          </span>
+          <StatusRows statuses={props.statuses} />
+        </div>
+        <MenuSeparator />
+        <MenuItem onClick={() => bar.onNewThread(project)}>
+          <SquarePenIcon aria-hidden />
+          <MenuItemLabel>{gt`New thread`}</MenuItemLabel>
+        </MenuItem>
+        <MenuItem onClick={() => bar.onCopyPath(project)}>
+          <CopyIcon aria-hidden />
+          <MenuItemLabel>{gt`Copy path`}</MenuItemLabel>
+        </MenuItem>
+        {bar.canPinProject(project) ? (
+          <MenuItem onClick={() => bar.onSetProjectPinned(project, !project.pinned)}>
+            {project.pinned ? <PinOffIcon aria-hidden /> : <PinIcon aria-hidden />}
+            <MenuItemLabel>{project.pinned ? gt`Unpin project` : gt`Pin project`}</MenuItemLabel>
+          </MenuItem>
+        ) : null}
+        <MenuItem onClick={() => bar.onOpenProjectSettings(project)}>
+          <SettingsIcon aria-hidden />
+          <MenuItemLabel>{gt`Project settings`}</MenuItemLabel>
+        </MenuItem>
+      </MenuPopup>
+    </Menu>
   );
 }
 
@@ -259,6 +417,21 @@ function ProjectTile(props: {
   const bottom = (["waiting", "working", "done"] as const).filter(
     (kind) => kinds.has(kind) || (kind === "working" && kinds.has("woke")),
   );
+  const badge = (symbol: StatusSymbol, style: CSSProperties) => (
+    <span
+      key={symbol}
+      aria-hidden
+      data-dot={symbol}
+      style={style}
+      className={cn(
+        // The tile's own fill goes over the sidebar's, so the backing matches what is behind it.
+        "absolute flex size-3.5 items-center justify-center rounded-full bg-sidebar from-sidebar-row-hover to-sidebar-row-hover group-hover/tile:bg-linear-to-r",
+        selected && "bg-linear-to-r",
+      )}
+    >
+      <SymbolGlyph symbol={symbol} />
+    </span>
+  );
   return (
     <SharedTooltipTrigger
       side="bottom"
@@ -275,7 +448,7 @@ function ProjectTile(props: {
           onClick={props.onClick}
           onContextMenu={props.onContextMenu}
           className={cn(
-            "relative flex h-9 min-w-9 max-w-40 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent text-sidebar-muted-foreground outline-hidden hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "group/tile relative flex h-9 min-w-9 max-w-40 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent text-sidebar-muted-foreground outline-hidden hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             selected && "border-border bg-sidebar-row-hover text-sidebar-foreground",
             props.showName && "px-1.5",
           )}
@@ -284,17 +457,11 @@ function ProjectTile(props: {
       label={
         <span className="flex flex-col gap-0.5">
           <span>{name}</span>
-          {statuses.map(({ status, count }) => (
-            <span key={status.label} className="flex items-center gap-1.5 text-muted-foreground">
-              <span className={cn("size-1.5 rounded-full bg-current", status.className)} />
-              {status.label}
-              <span className="tabular-nums">{count}</span>
-            </span>
-          ))}
+          <StatusRows statuses={statuses} />
         </span>
       }
     >
-      <span className="relative flex shrink-0">
+      <span className="relative flex size-7 shrink-0 items-center justify-center">
         {highlight ? (
           <span
             aria-hidden
@@ -305,51 +472,12 @@ function ProjectTile(props: {
           />
         ) : null}
         {props.children}
-        {top.map((kind, index) => (
-          <span
-            key={kind}
-            aria-hidden
-            data-dot={kind}
-            className={cn(
-              "absolute flex size-2.5 items-center justify-center rounded-full",
-              kind === "limited" ? "bg-sidebar text-warning" : "text-foreground",
-            )}
-            style={{ top: -3, left: -3 + index * 6, zIndex: top.length - index }}
-          >
-            {kind === "snoozed" ? (
-              <svg viewBox="0 0 24 24" className="size-3 shrink-0 overflow-visible">
-                <path
-                  d="M21 14.5A9.5 9.5 0 1 1 9.5 3a8 8 0 0 0 11.5 11.5z"
-                  fill="currentColor"
-                  stroke="var(--sidebar)"
-                  strokeWidth={4}
-                  strokeLinejoin="round"
-                  paintOrder="stroke"
-                />
-              </svg>
-            ) : (
-              <span className="size-2 rounded-full bg-current" />
-            )}
-          </span>
-        ))}
-        {bottom.map((kind, index) => (
-          <span
-            key={kind}
-            aria-hidden
-            data-dot={kind}
-            className={cn(
-              "absolute flex size-2.5 items-center justify-center rounded-full bg-sidebar",
-              kind === "waiting"
-                ? "text-muted-foreground"
-                : kind === "working"
-                  ? "text-info-foreground"
-                  : "text-success-foreground",
-            )}
-            style={{ bottom: -3, right: -3 + index * 5, zIndex: bottom.length - index }}
-          >
-            <span className="size-2 rounded-full bg-current" />
-          </span>
-        ))}
+        {top.map((kind, index) =>
+          badge(kind, { top: -5, left: -5 + index * 9, zIndex: top.length - index }),
+        )}
+        {bottom.map((kind, index) =>
+          badge(kind, { bottom: -5, right: -5 + index * 9, zIndex: index + 1 }),
+        )}
       </span>
       {props.showName ? (
         <span aria-hidden className="min-w-0 truncate text-xs font-medium">
