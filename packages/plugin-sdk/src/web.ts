@@ -47,6 +47,8 @@ export interface SidebarProjectBarTile {
   /** Other checkouts of a grouped project, whose icon stands in when `project` has none. */
   readonly fallbackProjects?: readonly SidebarProjectBarProject[];
   readonly selected: boolean;
+  /** Null when this device cannot pin the project. Absent on hosts that predate pinning here. */
+  readonly pinned?: boolean | null;
   readonly statuses: readonly SidebarProjectBarStatus[];
 }
 
@@ -60,10 +62,17 @@ export interface SidebarProjectBarProps {
     readonly projects: string;
     readonly allProjects: string;
     readonly addProject: string;
+    readonly newThread?: string;
+    readonly copyPath?: string;
+    readonly pinProject?: string;
+    readonly unpinProject?: string;
+    readonly projectSettings?: string;
   };
   readonly onSelectProject: (key: string | null, options?: { readonly shiftKey?: boolean }) => void;
   readonly onOpenProjectSettings: (key: string) => void;
   readonly onOpenAddProject: () => void;
+  readonly onNewThread?: (key: string) => void;
+  readonly onSetProjectPinned?: (key: string, pinned: boolean) => void;
 }
 
 /** Add exact slot props with module augmentation; other loaded slots remain discoverable. */

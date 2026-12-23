@@ -8,7 +8,7 @@ Run the web or desktop app from [the project bar branch](https://github.com/iled
 2. Open **Settings → Plugins** for that environment. Select **Refresh** if the server was already running.
 3. Enable **Project bar**. Select **Review access**, check the source, and select **Trust this version** on each device where you want the bar.
 
-The bar appears under search when you have at least two selectable project groups. Click a project to filter threads. Shift-click to add or remove a project. Click the only selected project again or choose **All projects** to clear the filter. Right-click a project to open its settings. Hover over a tile for status counts.
+The bar appears under search when you have at least two selectable project groups. Click a project to filter threads. Shift-click to add or remove a project. Click the only selected project again or choose **All projects** to clear the filter. Hover over a tile for its status counts. Right-click a project for the same counts and its actions: **New thread**, **Copy path**, **Pin project** and **Project settings**. **New thread** and **Pin project** need a build of this branch that passes them to the plugin.
 
 Disable **Project bar** in **Settings → Plugins** to hide it. To update, replace the copied folder, refresh, and review the new version.
 
