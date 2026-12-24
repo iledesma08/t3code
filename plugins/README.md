@@ -12,6 +12,10 @@ The bar appears under search when you have at least two selectable project group
 
 Disable **Project bar** in **Settings → Plugins** to hide it. To update, replace the copied folder, refresh, and review the new version.
 
+## Open in GitHub
+
+[local.open-in-github](./local.open-in-github) adds an **Open in GitHub** row under **Open in editor** in the thread details panel, opening the project's repository on its host (GitHub, GitLab, and other recognized hosts). It requires the `thread-details.open-in` slot on this branch. Install it the same way: copy the `local.open-in-github` folder into `userdata/plugins/` keeping the folder name, then enable **Open in GitHub** in **Settings → Plugins** and choose **Review access → Trust this version**. The row hides itself for projects without a web repository.
+
 ## Develop a plugin
 
 Fork collaborators, including [ValenFelizia](https://github.com/ValenFelizia), can add a sibling directory under `plugins/`. Name it after its unique manifest ID and give it a web entry. For local edits, **Trust local development** also authorizes future changes to that plugin. Use it only for code you control.
