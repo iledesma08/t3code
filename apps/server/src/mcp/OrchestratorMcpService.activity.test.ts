@@ -933,7 +933,8 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
             runs: [makeRun({ id: activeRunId, ordinal: 1, status: "running" })],
           });
         const input = "echo /api/hooks/task/token\nprintf '😀'";
-        const output = "😀a".repeat(30_000);
+        const shownOutput = `x\ufffd\ufffdy\tz\r\n${"😀a".repeat(30_000)}`;
+        const output = shownOutput.replace("\ufffd\ufffd", "\u007f\u0019");
         const rows = Array.from({ length: 60 }, (_, position) =>
           makeTimelineRow({
             position,
@@ -942,7 +943,7 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
             sourceItemId: TurnItemId.make(`turn-item-mcp-reasoning-${position}`),
             runId: activeRunId,
             // Command titles can carry a whole command.
-            title: position === 1 ? "標".repeat(60_000) : null,
+            title: position === 1 ? "標".repeat(60_000) : position === 0 ? "\u007f" : null,
             content: position === 0 ? { input, output } : `${position} `.padEnd(3_000, "x"),
           }),
         );
@@ -1003,15 +1004,16 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
             expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(50_000);
             const [item] = result.items;
             expect(item?.text?.isWellFormed()).toBe(true);
+            expect(item?.title).toBe("\ufffd");
             pages.push(item!.text!);
             inputs.push(item!.commandInput!);
             outputs.push(item!.commandOutput ?? "");
             textOffset = item!.nextTextOffset ?? null;
           }
           expect(pages.length).toBeGreaterThan(1);
-          expect(pages.join("")).toBe(`$ ${redacted}\n${output}`);
+          expect(pages.join("")).toBe(`$ ${redacted}\n${shownOutput}`);
           expect(inputs.join("")).toBe(redacted);
-          expect(outputs.join("")).toBe(output);
+          expect(outputs.join("")).toBe(shownOutput);
 
           threadTitle = "標".repeat(30_000);
           const underHugeTitle = yield* service.readThread(makeScope(), {

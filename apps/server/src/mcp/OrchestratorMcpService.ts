@@ -191,6 +191,7 @@ import {
   threadNotFound,
   validateThreadWaitTimeoutMs,
 } from "./threadAccess.ts";
+import { replaceControlCharacters } from "../controlCharacters.ts";
 import { WITHHELD, withoutWebhookUrlToken } from "../scheduledTasks/webhookUrlToken.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as PeerForwarding from "../peer/PeerForwarding.ts";
@@ -1078,7 +1079,8 @@ function threadSnooze(
 }
 
 // Providers report whole shell commands here; uncut, one row can outgrow THREAD_RESULT_MAX_BYTES.
-function backgroundTaskDescription(description: string): string {
+function backgroundTaskDescription(rawDescription: string): string {
+  const description = replaceControlCharacters(rawDescription);
   if (description.length <= DEFAULT_THREAD_ITEM_MAX_CHARS) return description;
   return `${graphemePrefix(description, DEFAULT_THREAD_ITEM_MAX_CHARS - 3).trimEnd()}...`;
 }
@@ -1289,11 +1291,12 @@ function threadDetail(
   const pendingQuestionRequestIds = liveQuestionRequestIds(projection);
   const backgroundWork = threadBackgroundWork(shell);
   const pendingBackgroundTasks = backgroundWork.pendingBackgroundTasks ?? [];
+  const title = replaceControlCharacters(projection.thread.title);
   return {
     threadId: projection.thread.id,
     projectId: projection.thread.projectId,
-    title: projection.thread.title,
-    link: threadLinkFor(scope, projection.thread.id, projection.thread.title),
+    title,
+    link: threadLinkFor(scope, projection.thread.id, title),
     createdBy: projection.thread.createdBy,
     creationSource: projection.thread.creationSource,
     status: threadStatus(shell),
@@ -1318,6 +1321,13 @@ function threadDetail(
       : {
           lastTitleRegeneration: {
             ...projection.thread.lastTitleRegeneration,
+            ...(projection.thread.lastTitleRegeneration.message === undefined
+              ? {}
+              : {
+                  message: replaceControlCharacters(
+                    projection.thread.lastTitleRegeneration.message,
+                  ),
+                }),
             completedAt: DateTime.formatIso(projection.thread.lastTitleRegeneration.completedAt),
           },
         }),
@@ -1329,7 +1339,12 @@ function threadDetail(
     ...orchestratorMcpThreadMovedTo(projection.thread),
     ...(projection.thread.delegatedFrom == null
       ? {}
-      : { delegatedFrom: projection.thread.delegatedFrom }),
+      : {
+          delegatedFrom: {
+            ...projection.thread.delegatedFrom,
+            title: replaceControlCharacters(projection.thread.delegatedFrom.title),
+          },
+        }),
     runCount,
     itemCount,
     pendingRequestCount: projection.runtimeRequests.filter(
@@ -1536,6 +1551,9 @@ function commandPage(
   };
 }
 
+const itemTitle = (item: OrchestrationV2TurnItem) =>
+  item.title === null ? null : replaceControlCharacters(item.title);
+
 function timelineItem(input: {
   readonly row: OrchestrationV2ThreadProjection["visibleTurnItems"][number];
   readonly maxChars: number;
@@ -1546,7 +1564,9 @@ function timelineItem(input: {
   const { item } = input.row;
   const itemText = turnItemText(item);
   const text =
-    itemText === null ? null : withoutWebhookUrlToken(itemText + input.pastedTextSources);
+    itemText === null
+      ? null
+      : replaceControlCharacters(withoutWebhookUrlToken(itemText + input.pastedTextSources));
   const offset = textPageStart(text, input.textOffset ?? 0);
   const end = textPageEnd(text, offset, input.maxChars);
   const textTruncated = text !== null && text.length > end;
@@ -1565,7 +1585,7 @@ function timelineItem(input: {
   const activity = input.row.item;
   const description =
     offset === 0 && activity.type === "command_execution" && activity.description !== undefined
-      ? withoutWebhookUrlToken(activity.description)
+      ? replaceControlCharacters(withoutWebhookUrlToken(activity.description))
       : undefined;
   const descriptionEnd = textPageEnd(description ?? null, 0, input.maxChars);
   return {
@@ -1583,7 +1603,7 @@ function timelineItem(input: {
     type: input.row.item.type,
     ...(operation === undefined ? {} : { fileOperation: operation }),
     status: input.row.item.status,
-    title: input.row.item.title,
+    title: itemTitle(input.row.item),
     ...(description === undefined
       ? {}
       : { commandDescription: description.slice(0, descriptionEnd) }),
@@ -1627,7 +1647,7 @@ function timelineItemWithin(
     const chars = longestFitting(2, input.maxChars - 1, (n) => jsonBytes(withText(n)) <= maxBytes);
     return withText(Math.max(chars, 1));
   };
-  const item = longestText(input.row.item.title);
+  const item = longestText(itemTitle(input.row.item));
   const title = item.title;
   if (title === null || jsonBytes(item) <= maxBytes) return item;
   // Half the budget for the title keeps `textOffset` pages of the text useful.
