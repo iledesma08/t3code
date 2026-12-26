@@ -1,10 +1,12 @@
-import type { OrchestrationV2StoredEvent, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2StoredEvent } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderDriver } from "@t3tools/provider-core/server/driver";
 import type * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import type * as Stream from "effect/Stream";
-import type { HttpServerRequest, HttpServerResponse } from "effect/http";
+import type * as HttpServerRequest from "effect/http/HttpServerRequest";
+import type * as HttpServerResponse from "effect/http/HttpServerResponse";
 import type { PluginDisposer, PluginServices } from "./common.ts";
 
 export type {

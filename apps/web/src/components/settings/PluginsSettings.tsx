@@ -1,14 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { BlocksIcon, PackagePlusIcon, PuzzleIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
-import type {
-  EnvironmentId,
-  PluginManifest,
-  PluginRegistryEntry,
-  PluginStatus,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PluginRegistryEntry } from "@t3tools/contracts/pluginRegistry";
+import type { PluginManifest, PluginStatus } from "@t3tools/contracts/plugins";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { pluginEnvironment, usePluginSnapshot } from "../../plugins/state";
 import { definePluginFeature } from "../../plugins/features";

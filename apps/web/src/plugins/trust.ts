@@ -1,4 +1,5 @@
-import type { EnvironmentId, PluginStatus } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PluginStatus } from "@t3tools/contracts/plugins";
 import * as Schema from "effect/Schema";
 import { useSyncExternalStore } from "react";
 import { pluginSharedState } from "./features";

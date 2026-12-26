@@ -1,6 +1,6 @@
 import { registerBuiltinRoute, definePluginRouteRenderer } from "~/plugins/routing";
 import { useLocation, createFileRoute } from "@tanstack/react-router";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { usePrimaryEnvironmentId } from "~/state/environments";
 import { PluginRouteSurface } from "~/plugins/contributions";
 import { EnvironmentPluginHost } from "~/plugins/PluginHost";

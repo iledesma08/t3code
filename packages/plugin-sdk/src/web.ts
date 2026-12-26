@@ -1,4 +1,6 @@
-import type { EnvironmentId, PluginManifest, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PluginManifest } from "@t3tools/contracts/plugins";
 import type * as Effect from "effect/Effect";
 import type * as React from "react";
 import type { ComponentType } from "react";

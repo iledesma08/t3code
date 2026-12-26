@@ -7,7 +7,7 @@ import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import * as NodePerfHooks from "node:perf_hooks";
 import type * as Esbuild from "esbuild";
-import type { PluginManifest } from "@t3tools/contracts";
+import type { PluginManifest } from "@t3tools/contracts/plugins";
 
 type PluginEntries = NonNullable<PluginManifest["entries"]>;
 type CompilationTarget = "web" | "server";

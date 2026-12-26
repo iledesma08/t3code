@@ -26,7 +26,12 @@ export function DatePicker({
   const locale = useFormattingLocale();
   const [open, setOpen] = useState(false);
   const text = value
-    ? value.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })
+    ? value.toLocaleDateString(locale, {
+        calendar: "gregory",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
     : gt`Select date`;
   return (
     <Popover open={open} onOpenChange={setOpen}>

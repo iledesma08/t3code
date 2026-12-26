@@ -1,4 +1,5 @@
-import { EnvironmentId, PluginStatus } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PluginStatus } from "@t3tools/contracts/plugins";
 import * as Schema from "effect/Schema";
 import type { SidebarProjectBarProps } from "@t3tools/plugin-sdk/web";
 import { expect, it, vi } from "vite-plus/test";

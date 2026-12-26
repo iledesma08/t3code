@@ -1,16 +1,18 @@
 // oxlint-disable effecttsgo/node-builtin-import -- The synchronous package-tree fingerprint is shared with the immutable native module loader.
 import * as NodeCrypto from "node:crypto";
 import {
-  BUILTIN_PLUGIN_MANIFESTS,
-  PluginEntryPath,
-  PluginId,
-  PluginManifest,
   PluginRegistryError,
   PluginRegistrySnapshot,
   type PluginRegistryInstallInput,
   type PluginRegistryInstallResult,
   type PluginRegistryListInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pluginRegistry";
+import {
+  BUILTIN_PLUGIN_MANIFESTS,
+  PluginEntryPath,
+  PluginId,
+  PluginManifest,
+} from "@t3tools/contracts/plugins";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

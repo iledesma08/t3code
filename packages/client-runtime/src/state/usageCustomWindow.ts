@@ -1,5 +1,9 @@
 // oxlint-disable effecttsgo/global-date -- Custom windows use the viewer's local calendar and Intl labels, outside an Effect runtime.
-import { MAX_CUSTOM_USAGE_WINDOW_MS, UsageDay, type UsageSummaryInput } from "@t3tools/contracts";
+import {
+  MAX_CUSTOM_USAGE_WINDOW_MS,
+  UsageDay,
+  type UsageSummaryInput,
+} from "@t3tools/contracts/usage";
 
 const HOUR_MS = 60 * 60 * 1_000;
 const HOURS_24_MS = 24 * HOUR_MS;

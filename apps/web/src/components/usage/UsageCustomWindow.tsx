@@ -1,4 +1,4 @@
-import { MAX_CUSTOM_USAGE_WINDOW_MS } from "@t3tools/contracts";
+import { MAX_CUSTOM_USAGE_WINDOW_MS } from "@t3tools/contracts/usage";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { PencilIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";

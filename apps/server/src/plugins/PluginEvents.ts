@@ -1,4 +1,6 @@
-import { PluginError, type OrchestrationV2StoredEvent, type ThreadId } from "@t3tools/contracts";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2StoredEvent } from "@t3tools/contracts/orchestrationV2";
+import { PluginError } from "@t3tools/contracts/plugins";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";

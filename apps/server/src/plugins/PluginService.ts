@@ -1,9 +1,20 @@
-import { HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 // oxlint-disable effecttsgo/node-builtin-import -- Generation copies and native ESM import are the local plugin loader boundary.
 import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import {
+  PluginRegistryError,
+  type PluginRegistryInstallInput,
+  type PluginRegistryInstallResult,
+  type PluginRegistryListInput,
+  type PluginRegistrySnapshot,
+  type PluginRegistryEntry,
+} from "@t3tools/contracts/pluginRegistry";
 import {
   BUILTIN_PLUGIN_MANIFESTS,
   PluginError,
@@ -17,15 +28,7 @@ import {
   type PluginSetEnabledInput,
   type PluginSnapshot,
   PluginStatus,
-  PluginRegistryError,
-  type PluginRegistryInstallInput,
-  type PluginRegistryInstallResult,
-  type PluginRegistryListInput,
-  type PluginRegistrySnapshot,
-  type PluginRegistryEntry,
-  OrchestrationV2DomainEvent,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
 import * as Clock from "effect/Clock";

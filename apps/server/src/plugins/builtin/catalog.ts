@@ -1,4 +1,4 @@
-import { BUILTIN_PLUGIN_MANIFESTS } from "@t3tools/contracts";
+import { BUILTIN_PLUGIN_MANIFESTS } from "@t3tools/contracts/plugins";
 import { definitions as preview } from "./definitions/preview.ts";
 import { definitions as terminal } from "./definitions/terminal.ts";
 import { definitions as threads } from "./definitions/threads.ts";

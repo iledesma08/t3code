@@ -1,4 +1,5 @@
-import type { DesktopBridge, PluginSnapshot } from "@t3tools/contracts";
+import type { DesktopBridge } from "@t3tools/contracts/ipc";
+import type { PluginSnapshot } from "@t3tools/contracts/plugins";
 import { useEffect, useSyncExternalStore } from "react";
 import { pluginSharedState } from "./features";
 

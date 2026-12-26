@@ -1,7 +1,7 @@
 // oxlint-disable effecttsgo/any-unknown-in-error-context -- External plugin errors are decoded at this boundary into PluginError.
 import * as Effect from "effect/Effect";
 import * as Cause from "effect/Cause";
-import { PluginError } from "@t3tools/contracts";
+import { PluginError } from "@t3tools/contracts/plugins";
 
 export type ExternalPluginEffect = Effect.Effect<unknown, unknown>;
 

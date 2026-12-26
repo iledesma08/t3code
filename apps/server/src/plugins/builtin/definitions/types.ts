@@ -1,4 +1,4 @@
-import type { PluginManifest } from "@t3tools/contracts";
+import type { PluginManifest } from "@t3tools/contracts/plugins";
 import type { ServerPluginDefinition } from "../../PluginService.ts";
 
 /** Layer-backed services already activate through their scoped kernel factories. */

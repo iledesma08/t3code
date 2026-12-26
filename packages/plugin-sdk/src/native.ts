@@ -1,4 +1,5 @@
-import type { EnvironmentId, PluginManifest } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PluginManifest } from "@t3tools/contracts/plugins";
 import type * as React from "react";
 import type { ComponentType } from "react";
 // oxlint-disable-next-line eslint/no-restricted-imports -- Native plugins receive the whole react-native module from the host.

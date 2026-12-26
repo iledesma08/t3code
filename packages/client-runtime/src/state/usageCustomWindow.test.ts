@@ -1,5 +1,5 @@
 // oxlint-disable effecttsgo/global-date -- Tests exercise local calendar boundaries.
-import { MAX_CUSTOM_USAGE_WINDOW_MS } from "@t3tools/contracts";
+import { MAX_CUSTOM_USAGE_WINDOW_MS } from "@t3tools/contracts/usage";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

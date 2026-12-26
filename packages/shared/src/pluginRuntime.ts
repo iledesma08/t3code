@@ -5,14 +5,9 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import {
-  ThreadId,
-  EnvironmentId,
-  ProjectId,
-  ScopedThreadRef,
-  PluginId,
-  PluginManifest,
-} from "@t3tools/contracts";
+import { ThreadId, EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { PluginId, PluginManifest } from "@t3tools/contracts/plugins";
 
 /** Source modules import these exact host instances, including their JSX runtime on web. */
 export const PLUGIN_WEB_RUNTIME_KEY = "t3.plugin-runtime.web.v1";

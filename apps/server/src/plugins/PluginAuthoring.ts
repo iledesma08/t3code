@@ -1,4 +1,4 @@
-import type { PluginAuthoringGuide, PluginAuthoringGuideInput } from "@t3tools/contracts";
+import type { PluginAuthoringGuide, PluginAuthoringGuideInput } from "@t3tools/contracts/plugins";
 import type { PluginServiceDefinition } from "./PluginKernel.ts";
 
 const THREADS = "t3/orchestration-v2/ThreadManagementService";

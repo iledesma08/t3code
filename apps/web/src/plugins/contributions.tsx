@@ -1,5 +1,6 @@
 import { createPluginRegistry } from "@t3tools/client-runtime/plugins";
-import { type EnvironmentId, type ScopedThreadRef } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { useSyncExternalStore, type ComponentType } from "react";
 import { T } from "gt-react";

@@ -1,10 +1,10 @@
 import { useLocation, useParams } from "@tanstack/react-router";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CLIENT_HOST_SERVICES_PERMISSION,
-  EnvironmentId,
   type PluginSnapshot,
   type PluginStatus,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { clientPluginServices } from "@t3tools/client-runtime/plugins/runtime";
 import type { PluginServiceContribution } from "@t3tools/shared/pluginKernel";

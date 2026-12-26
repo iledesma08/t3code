@@ -6,7 +6,7 @@ export type {
   PluginServices,
   PluginContributionMetadata,
 } from "./common.ts";
-export type { PluginManifest } from "@t3tools/contracts";
+export type { PluginManifest } from "@t3tools/contracts/plugins";
 export type {
   PluginServiceDefinition,
   PluginServiceFactory,

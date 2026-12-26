@@ -12,7 +12,8 @@ import {
   type FunctionComponent,
   type ReactNode,
 } from "react";
-import { EnvironmentId, type PluginSnapshot } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PluginSnapshot } from "@t3tools/contracts/plugins";
 
 type FeatureComponents = Record<string, ComponentType<never>>;
 
